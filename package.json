@@ -1,0 +1,6 @@
+{
+  "name": "example-cs-agent",
+  "version": "1.0.0",
+  "description": "Example customer support email triage agent with OTEL traces",
+  "private": true
+}

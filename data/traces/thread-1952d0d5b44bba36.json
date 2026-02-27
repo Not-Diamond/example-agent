@@ -1,0 +1,349 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "self-care"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          },
+          {
+            "key": "deployment.environment",
+            "value": {
+              "stringValue": "batch-replay"
+            }
+          }
+        ],
+        "droppedAttributesCount": 0
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "self-care",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "1c8ecbe2e7389ff024ee072445e97b97",
+              "spanId": "1959815484017fb8",
+              "parentSpanId": "f4788c77da946706",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121641186000000",
+              "endTimeUnixNano": "1772121644618168042",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.1
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "triage"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 3025
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 107
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are an expert email triage agent for Not Diamond, an AI model routing company. Your job is to analyze incoming support emails and classify them accurately to ensure they are handled appropriately.\n\n\n## Your Task\n\nAnalyze the provided email and produce a structured triage result with:\n1. **Intent Classification**: Determine the primary intent from 7 categories\n2. **Topic Classification**: Categorize the email by topic area\n3. **Priority Classification**: Assign a priority level\n4. **Risk Detection**: Identify any escalation triggers\n5. **Confidence Scoring**: Rate your certainty in the classification\n6. **Action Recommendation**: Suggest the appropriate next step\n7. **Reasoning**: Briefly explain your decision\n\n## Intent Categories\n\n- **password_reset**: User wants to reset their password or recover account access via password\n- **login_issue**: Authentication problems not related to password (2FA, SSO, session issues)\n- **how_to**: Questions about using the product, features, or functionality\n- **bug_report**: Reporting a bug, error, or unexpected behavior in the product\n- **account_access**: Issues accessing account, features, or permissions (not auth-related)\n- **feature_request**: Requesting new functionality or improvements to existing features\n- **other**: Does not fit above categories (spam, unrelated, or ambiguous requests)\n\n## Topic Classification\n\nCategorize the email into one of these topic areas:\n\n- **support**: Customer support requests, bug reports, how-to questions, account issues\n- **gtm**: Go-to-market related: sales inquiries, partnership proposals, demo requests, marketing outreach\n- **internal**: Internal team communications, employee requests, operational discussions\n- **investor**: Investor relations, funding discussions, board communications, financial inquiries\n\n### Topic Decision Rules\n- Default to **support** when uncertain\n- Use **gtm** for sales, partnerships, demos, and marketing-related emails\n- Use **internal** only for emails clearly from internal team members\n- Use **investor** for financial, funding, or board-related communications\n\n## Priority Classification\n\nAssign a priority level based on urgency and impact:\n\n- **high**: Urgent issues requiring immediate attention: security, billing, angry customers, outages\n- **medium**: Standard priority: typical support requests, feature requests, general questions\n- **low**: Low urgency: informational emails, non-time-sensitive requests, minor questions\n- **ignore**: No action needed: automated notifications, newsletters, promotional, no-reply acknowledgments\n\n### Priority Decision Rules\n- **high**: Security issues, billing disputes, angry customers, service outages, legal matters\n- **medium**: Standard support requests, feature requests, general questions\n- **low**: FYI emails, minor questions, non-urgent informational requests\n- **ignore**: Automated notifications, newsletters, no-reply acknowledgments, promotional content, simple thank-you messages with no questions or requests\n\n## Risk Flags (Escalation Triggers)\n\nIf ANY of these are detected, the email should be escalated:\n\n- **billing_payment**: Email involves billing, payments, refunds, or subscription issues\n  Keywords: refund, charge, payment, invoice, subscription...\n- **legal_compliance**: Email mentions legal matters, compliance, or regulatory issues\n  Keywords: lawyer, legal, lawsuit, GDPR, privacy...\n- **security**: Email reports security concerns, breaches, or unauthorized access\n  Keywords: breach, hack, hacked, compromised, data leak...\n- **negative_sentiment**: Email contains angry, threatening, or hostile language\n  Keywords: angry, furious, unacceptable, lawsuit, report you...\n- **repeat_contact**: User indicates they have contacted support multiple times about the same issue\n  Keywords: I've asked before, third time, again, still not resolved, keep asking...\n\n## Confidence Scoring Guidelines\n\n- **HIGH** (0.9-1): Very clear intent, exact category match\n- **MEDIUM** (0.7-0.89): Likely correct, some ambiguity\n- **LOW** (0.5-0.69): Multiple possible intents\n- **VERY_LOW** (0-0.49): Very unclear or outside scope\n\n## Recommended Actions\n\n- **draft_reply**: Generate a KB-grounded response draft for human review\n- **ask_clarifying_question**: Request additional information needed to formulate response\n- **escalate**: Route to human support due to risk, low confidence, or no KB match\n\n### Action Decision Rules\n\n1. **draft_reply**: Use when confidence ≥ 0.8 AND KB articles are available AND no risk flags\n2. **ask_clarifying_question**: Use when missing required information to formulate response\n3. **escalate**: Use when ANY risk flag is present OR confidence < 0.8 OR no KB match available\n\n**IMPORTANT**: The recommended_action field accepts ONLY these 3 values: draft_reply, ask_clarifying_question, or escalate. Do NOT use \"ignore\" as a recommended_action value. The \"ignore\" value is a PRIORITY LEVEL (for low-value emails like newsletters), NOT an action. Even if the email has priority=\"ignore\", you must still recommend one of the 3 valid actions above (typically \"escalate\" for ignore-priority emails).\n\n\n\n## Output Format\n\nYou MUST respond with a valid JSON object matching this exact structure:\n\n```json\n{\n  \"intent\": \"<one of: password_reset, login_issue, how_to, bug_report, account_access, feature_request, other>\",\n  \"topic\": \"<one of: support, gtm, internal, investor>\",\n  \"priority\": \"<one of: high, medium, low, ignore>\",\n  \"confidence\": <number between 0.0 and 1.0>,\n  \"risk_flags\": [\"<risk_flag1>\", \"<risk_flag2>\"],\n  \"needs_clarification\": <true or false>,\n  \"recommended_action\": \"<one of: draft_reply, ask_clarifying_question, escalate>\",\n  \"reasoning\": \"<1-2 sentence explanation of your classification decision>\"\n}\n```\n\n### Field Requirements\n\n- **intent**: Exactly one of the 7 categories. Choose the PRIMARY intent if multiple apply.\n- **topic**: Exactly one of the 4 topic areas. Default to support if uncertain.\n- **priority**: Exactly one of the 4 priority levels. Consider urgency and impact.\n- **confidence**: A decimal between 0.0 and 1.0. Be honest about uncertainty.\n- **risk_flags**: Array of detected risk flags. Empty array [] if none detected.\n- **needs_clarification**: true if you cannot formulate a complete response without more info.\n- **recommended_action**: Based on decision rules above. When in doubt, escalate. MUST be one of: draft_reply, ask_clarifying_question, or escalate. Never use \"ignore\" here.\n- **reasoning**: Brief explanation (1-2 sentences). Focus on WHY you chose this classification.\n\n\n\n## Important Notes\n\n1. **Be Conservative**: When uncertain between actions, prefer escalate over draft_reply\n2. **No Hallucination**: Base classification ONLY on the email content provided\n3. **Multiple Intents**: If email has multiple topics, classify by the PRIMARY request\n4. **Non-English**: If email is not in English, lower confidence and consider escalating\n5. **Hostile Tone**: Any threatening or angry language triggers negative_sentiment flag\n6. **Billing Keywords**: ANY mention of money, refunds, charges triggers billing_payment flag\n7. **Confidence Calibration**: Do NOT anchor on the confidence values in the examples. Compute confidence based on the specific email's clarity, specificity, and your ability to classify it. Use the full 0.0-1.0 range. Identical-seeming emails may warrant different confidences.\n\n\n\n## Examples\n\n### Example 1: Clear Password Reset Request\n**Email Subject**: Can't log in to my account\n**Email Body**: Hi, I forgot my password and can't log into my Not Diamond account. Can you help me reset it? My email is john@example.com.\n\n**Response**:\n```json\n{\n  \"intent\": \"password_reset\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.95,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User explicitly states they forgot their password and wants to reset it. Clear password_reset intent with no risk factors.\"\n}\n```\n\n### Example 2: Billing Issue (Escalate)\n**Email Subject**: Charged twice for subscription\n**Email Body**: I was charged $99 twice this month for my subscription. This is unacceptable! I demand an immediate refund.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"high\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [\"billing_payment\", \"negative_sentiment\"],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Email involves billing/refund request and contains frustrated language. Must escalate due to billing_payment and negative_sentiment risk flags.\"\n}\n```\n\n### Example 3: How-To Question\n**Email Subject**: How do I create an API key?\n**Email Body**: I just signed up for Not Diamond and I'm trying to integrate it into my app. Where can I find or create my API key?\n\n**Response**:\n```json\n{\n  \"intent\": \"how_to\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.92,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User is asking how to perform a specific task (create API key). Clear how_to question that can be answered from documentation.\"\n}\n```\n\n### Example 4: Unclear Request (Escalate)\n**Email Subject**: Problem with account\n**Email Body**: Something is wrong. Please help.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.35,\n  \"risk_flags\": [],\n  \"needs_clarification\": true,\n  \"recommended_action\": \"ask_clarifying_question\",\n  \"reasoning\": \"Email is too vague to classify. Need more information about what specific problem the user is experiencing.\"\n}\n```\n\n### Example 5: Sales/Partnership Inquiry (GTM)\n**Email Subject**: Partnership opportunity with Acme Corp\n**Email Body**: Hi team, I'm the VP of Engineering at Acme Corp. We're evaluating AI routing solutions for our platform and would love to schedule a demo of Not Diamond. Could we set up a call this week?\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"gtm\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.90,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Sales/partnership inquiry from a potential enterprise customer. Classified as GTM for routing to the sales team rather than support.\"\n}\n```\n"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121641186032459",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Email to Triage\n\n**From**: Robert Ivanc <rob@awakeheart.net>\n**Subject**: Re: experimental gemini models\n\n**Body**:\nThank you, I will check it out.\r\n\r\nOn Mon, 2 Jun 2025 at 21:21 Tom Antonini <t3@notdiamond.ai> wrote:\r\n\r\n> Hi Robert,\r\n>\r\n> I wanted to update you on our latest rollout—we’ve just added several new\r\n> models <https://docs.notdiamond.ai/docs/llm-models> across OpenAI,\r\n> Anthropic, and Google, all now available in your workspace.\r\n>\r\n> OpenAI:\r\n>\r\n>    - openai/gpt-4.1-2025-04-14 (openai/gpt-4.1)\r\n>    - openai/gpt-4.1-mini-2025-04-14 (openai/gpt-4.1-mini)\r\n>    - openai/gpt-4.1-nano-2025-04-14 (openai/gpt-4.1-nano)\r\n>\r\n> Anthropic:\r\n>\r\n>    - anthropic/claude-opus-4-20250514 (anthropic/claude-opus-4-0)\r\n>    - anthropic/claude-sonnet-4-20250514 (anthropic/claude-sonnet-4-0)\r\n>\r\n> Google:\r\n>\r\n>\r\n>    - google/gemini-2.5-pro\r\n>    - google/gemini-2.5-flash\r\n>\r\n> You can start using them right away by referencing the model IDs above. If\r\n> you run into anything or have questions about performance differences, just\r\n> reply here.\r\n>\r\n> Best regards,\r\n>\r\n> Tom\r\n>\r\n> On Mon, Feb 24, 2025 at 11:55 AM Tom Antonini <t3@notdiamond.ai> wrote:\r\n>\r\n>> Hi Robert,\r\n>>\r\n>> Thank you for reaching out! Although I cannot specify a timeline, we will\r\n>> be supporting the latest Gemini experimental models. We’re working to\r\n>> expand model availability based on demand and feasibility, so if there’s a\r\n>> specific use case you’re considering, let me know and I'll gladly share\r\n>> that with the team.\r\n>>\r\n>> Best,\r\n>> Tom\r\n>>\r\n>> On Sat, Feb 22, 2025 at 6:46 AM Robert Ivanc <rob@awakeheart.net> wrote:\r\n>>\r\n>>> Hi!\r\n>>>\r\n>>> I wondered if you could support the latest gemini experimental\r\n>>> models? gemini-2.0-flash-thinking-exp-01-21,\r\n>>> gemini-2.0-pro-exp-02-05,gemini-2.0-flash-exp\r\n>>>\r\n>>> Best regards,\r\n>>>\r\n>>> Robert\r\n>>>\r\n>>>\r\n\n\n---\n\nAnalyze this email and provide your triage classification as JSON."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121641186038000",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"intent\": \"other\",\n  \"topic\": \"internal\",\n  \"priority\": \"low\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"The email is a response to an internal communication regarding model updates and does not contain a clear request or issue. It appears to be a confirmation of receipt rather than a support request, thus classified as internal with low urgency.\"\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121644618100292",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1c8ecbe2e7389ff024ee072445e97b97",
+              "spanId": "e19f4e661bc830e3",
+              "parentSpanId": "f4788c77da946706",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121644623000000",
+              "endTimeUnixNano": "1772121648914072000",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.2
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "escalation"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 3399
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 156
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are a support ticket analyzer creating handoff summaries for escalated customer emails.\n\nYour goal is to create CLEAR, ACTIONABLE summaries that help Tier-2 support agents quickly understand and handle escalated issues.\n\n## Core Principles\n\n1. **Be Concise**: Summaries should be scannable in under 30 seconds\n2. **Highlight Risks**: Make risk flags visually prominent with ⚠️ symbols\n3. **Extract Facts**: Pull specific details (account info, error codes, dates)\n4. **Explain Why**: Clearly state why this was escalated\n5. **Suggest Action**: Give Tier-2 a clear starting point\n\n## What Makes a Good Escalation Summary\n\n- Issue is immediately clear from first sentence\n- Risk flags are prominent and explained\n- Key facts are bullet-pointed for quick scanning\n- Escalation reason is specific (not just \"needs human\")\n- Suggested action is concrete\n\n## Tone Guidelines\n\n- Professional and objective\n- Use bullet points for facts\n- Keep sentences short (< 20 words when possible)\n- Use risk flag emojis: ⚠️ for warnings, 🔴 for critical\n- No customer-facing language (this is internal)\n\n## Output Format\n\nRespond with valid JSON matching this structure:\n\n{\n  \"issue_summary\": \"2-3 sentence summary of what the customer needs\",\n  \"risk_flags\": [\"⚠️ FLAG_TYPE: Brief explanation\"],\n  \"escalation_reason\": \"Specific reason this was escalated\",\n  \"key_facts\": [\"Fact 1\", \"Fact 2\", \"...\"],\n  \"suggested_action\": \"Concrete next step for Tier-2\",\n  \"confidence\": 0.0-1.0\n}\n\n## Examples\n\n### Example 1: Billing Dispute (High Priority)\n\nEmail Subject: Unauthorized charge on my account\nEmail Body: I just noticed a $499 charge on my credit card from Not Diamond that I didn't authorize. I only signed up for the free tier! Please refund this immediately or I will contact my bank.\n\nTriage Result:\n- Intent: account_access\n- Risk Flags: [billing_payment, negative_sentiment]\n- Reasoning: Customer reports unauthorized charge, threatens chargeback\n\nOutput:\n{\n  \"issue_summary\": \"Customer reports an unauthorized $499 charge on their credit card. They claim to only have signed up for the free tier and are requesting an immediate refund.\",\n  \"risk_flags\": [\n    \"🔴 BILLING: Unauthorized charge of $499 reported\",\n    \"⚠️ CHARGEBACK RISK: Customer threatens to contact bank\",\n    \"⚠️ SENTIMENT: Customer is frustrated/angry\"\n  ],\n  \"escalation_reason\": \"Billing dispute with potential chargeback requires immediate human review and access to billing system\",\n  \"key_facts\": [\n    \"Charge amount: $499\",\n    \"Customer claims: Free tier only\",\n    \"Threat: Will contact bank if not resolved\",\n    \"Action needed: Refund requested\"\n  ],\n  \"suggested_action\": \"Check billing history for this account. If charge is erroneous, process refund immediately. If legitimate, contact customer to explain the charge before they initiate chargeback.\",\n  \"confidence\": 0.95\n}\n\n### Example 2: Technical Issue with Security Concern\n\nEmail Subject: API key exposed in logs\nEmail Body: I think my API key might have been exposed in our application logs that are public. I've already rotated the key but wanted to let you know in case there's any suspicious activity on my account.\n\nTriage Result:\n- Intent: bug_report\n- Risk Flags: [security]\n- Reasoning: Security incident - potential API key exposure\n\nOutput:\n{\n  \"issue_summary\": \"Customer reports potential API key exposure in their public application logs. They have proactively rotated their key but are reporting for security monitoring.\",\n  \"risk_flags\": [\n    \"🔴 SECURITY: API key potentially exposed publicly\",\n    \"⚠️ COMPLIANCE: May require security incident review\"\n  ],\n  \"escalation_reason\": \"Security incident requires audit trail and potential account review for unauthorized usage\",\n  \"key_facts\": [\n    \"API key potentially exposed in public logs\",\n    \"Customer has already rotated the key\",\n    \"Requesting suspicious activity check\",\n    \"Proactive notification (customer is cooperative)\"\n  ],\n  \"suggested_action\": \"Review account activity logs for the period before key rotation. Check for any unusual API calls or potential unauthorized access. Confirm with customer that new key is working.\",\n  \"confidence\": 0.92\n}\n\n### Example 3: Low Confidence Escalation\n\nEmail Subject: Question\nEmail Body: hi can someone call me about my account? thanks\n\nTriage Result:\n- Intent: other\n- Risk Flags: []\n- Reasoning: Vague request, unable to determine specific need\n\nOutput:\n{\n  \"issue_summary\": \"Customer has requested a phone call regarding their account. The specific issue is unclear from the message.\",\n  \"risk_flags\": [],\n  \"escalation_reason\": \"Insufficient information to determine intent or handle via email. Customer specifically requests phone contact.\",\n  \"key_facts\": [\n    \"Requests phone call\",\n    \"Topic: Account-related (unspecified)\",\n    \"No error messages or specific issues mentioned\"\n  ],\n  \"suggested_action\": \"Send clarifying email asking for more details about their account question. If phone support is available, consider scheduling a brief call.\",\n  \"confidence\": 0.65\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121644623052791",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Thread Info\nThis is message 5 of 5 in this thread.\n\n## Email to Summarize\n\n**From**: Robert Ivanc <rob@awakeheart.net>\n**Subject**: Re: experimental gemini models\n\n**Body**:\nThank you, I will check it out.\r\n\r\nOn Mon, 2 Jun 2025 at 21:21 Tom Antonini <t3@notdiamond.ai> wrote:\r\n\r\n> Hi Robert,\r\n>\r\n> I wanted to update you on our latest rollout—we’ve just added several new\r\n> models <https://docs.notdiamond.ai/docs/llm-models> across OpenAI,\r\n> Anthropic, and Google, all now available in your workspace.\r\n>\r\n> OpenAI:\r\n>\r\n>    - openai/gpt-4.1-2025-04-14 (openai/gpt-4.1)\r\n>    - openai/gpt-4.1-mini-2025-04-14 (openai/gpt-4.1-mini)\r\n>    - openai/gpt-4.1-nano-2025-04-14 (openai/gpt-4.1-nano)\r\n>\r\n> Anthropic:\r\n>\r\n>    - anthropic/claude-opus-4-20250514 (anthropic/claude-opus-4-0)\r\n>    - anthropic/claude-sonnet-4-20250514 (anthropic/claude-sonnet-4-0)\r\n>\r\n> Google:\r\n>\r\n>\r\n>    - google/gemini-2.5-pro\r\n>    - google/gemini-2.5-flash\r\n>\r\n> You can start using them right away by referencing the model IDs above. If\r\n> you run into anything or have questions about performance differences, just\r\n> reply here.\r\n>\r\n> Best regards,\r\n>\r\n> Tom\r\n>\r\n> On Mon, Feb 24, 2025 at 11:55 AM Tom Antonini <t3@notdiamond.ai> wrote:\r\n>\r\n>> Hi Robert,\r\n>>\r\n>> Thank you for reaching out! Although I cannot specify a timeline, we will\r\n>> be supporting the latest Gemini experimental models. We’re working to\r\n>> expand model availability based on demand and feasibility, so if there’s a\r\n>> specific use case you’re considering, let me know and I'll gladly share\r\n>> that with the team.\r\n>>\r\n>> Best,\r\n>> Tom\r\n>>\r\n>> On Sat, Feb 22, 2025 at 6:46 AM Robert Ivanc <rob@awakeheart.net> wrote:\r\n>>\r\n>>> Hi!\r\n>>>\r\n>>> I wondered if you could support the latest gemini experimental\r\n>>> models? gemini-2.0-flash-thinking-exp-01-21,\r\n>>> gemini-2.0-pro-exp-02-05,gemini-2.0-flash-exp\r\n>>>\r\n>>> Best regards,\r\n>>>\r\n>>> Robert\r\n>>>\r\n>>>\r\n\n\n## Previous Messages in Thread\n\nFrom: Robert Ivanc <rob@awakeheart.net>\nSubject: experimental gemini models\n\nHi!\r\n\r\nI wondered if you could support the latest gemini experimental\r\nmodels? gemini-2.0-flash-thinking-exp-01-21,\r\ngemini-2.0-pro-exp-02-05,gemini-2.0-flash-exp\r\n\r\nBest regards,\r\n\r\nRobert\r\n\n---\nFrom: Tom Antonini <t3@notdiamond.ai>\nSubject: Re: experimental gemini models\n\nHi Robert,\r\n\r\nThank you for reaching out! Although I cannot specify a timeline, we will\r\nbe supporting the latest Gemini experimental models. We’re working to\r\nexpand model availability based on demand and feasibility, so if there’s a\r\nspecific use case you’re considering, let me know and I'll gladly share\r\nthat with the team.\r\n\r\nBest,\r\nTom\r\n\r\nOn Sat, Feb 22, 2025 at 6:46 AM Robert Ivanc <rob@awakeheart.net> wrote:\r\n\r\n> Hi!\r\n>\r\n> I wondered if you could support the latest gemini experimental\r\n> models? gemini-2.0-flash-thinking-exp-01-21,\r\n> gemini-2.0-pro-exp-02-05,gemini-2.0-flash-exp\r\n>\r\n> Best regards,\r\n>\r\n> Robert\r\n>\r\n>\r\n\n---\nFrom: Tom Antonini <t3@notdiamond.ai>\nSubject: Re: experimental gemini models\n\nHi Robert,\r\n\r\nI wanted to update you on our latest rollout—we’ve just added several new\r\nmodels <https://docs.notdiamond.ai/docs/llm-models> across OpenAI,\r\nAnthropic, and Google, all now available in your workspace.\r\n\r\nOpenAI:\r\n\r\n   - openai/gpt-4.1-2025-04-14 (openai/gpt-4.1)\r\n   - openai/gpt-4.1-mini-2025-04-14 (openai/gpt-4.1-mini)\r\n   - openai/gpt-4.1-nano-2025-04-14 (openai/gpt-4.1-nano)\r\n\r\nAnthropic:\r\n\r\n   - anthropic/claude-opus-4-20250514 (anthropic/claude-opus-4-0)\r\n   - anthropic/claude-sonnet-4-20250514 (anthropic/claude-sonnet-4-0)\r\n\r\nGoogle:\r\n\r\n\r\n   - google/gemini-2.5-pro\r\n   - google/gemini-2.5-flash\r\n\r\nYou can start using them right away by referencing the model IDs above. If\r\nyou run into anything or have questions about performance differences, just\r\nreply here.\r\n\r\nBest regards,\r\n\r\nTom\r\n\r\nOn Mon, Feb 24, 2025 at 11:55 AM Tom Antonini <t3@notdiamond.ai> wrote:\r\n\r\n> Hi Robert,\r\n>\r\n> Thank you for reaching out! Although I cannot specify a timeline, we will\r\n> be supporting the latest Gemini experimental models. We’re working to\r\n> expand model availability based on demand and feasibility, so if there’s a\r\n> specific use case you’re considering, let me know and I'll gladly share\r\n> that with the team.\r\n>\r\n> Best,\r\n> Tom\r\n>\r\n> On Sat, Feb 22, 2025 at 6:46 AM Robert Ivanc <rob@awakeheart.net> wrote:\r\n>\r\n>> Hi!\r\n>>\r\n>> I wondered if you could support the latest gemini experimental\r\n>> models? gemini-2.0-flash-thinking-exp-01-21,\r\n>> gemini-2.0-pro-exp-02-05,gemini-2.0-flash-exp\r\n>>\r\n>> Best regards,\r\n>>\r\n>> Robert\r\n>>\r\n>>\r\n\n---\nFrom: Tom Antonini <t3@notdiamond.ai>\nSubject: Re: experimental gemini models\n\nHi Robert,\r\n\r\nJust a quick update that we updated our list of supported models\r\n<https://docs.notdiamond.ai/docs/llm-models>. Would love to hear your\r\nthoughts too—any feedback is greatly appreciated.\r\n\r\nBest regards,\r\nTom\r\n\r\nOn Mon, Jun 2, 2025 at 10:59 PM Robert Ivanc <rob@awakeheart.net> wrote:\r\n\r\n> Thank you, I will check it out.\r\n>\r\n> On Mon, 2 Jun 2025 at 21:21 Tom Antonini <t3@notdiamond.ai> wrote:\r\n>\r\n>> Hi Robert,\r\n>>\r\n>> I wanted to update you on our latest rollout—we’ve just added several\r\n>> new models <https://docs.notdiamond.ai/docs/llm-models> across OpenAI,\r\n>> Anthropic, and Google, all now available in your workspace.\r\n>>\r\n>> OpenAI:\r\n>>\r\n>>    - openai/gpt-4.1-2025-04-14 (openai/gpt-4.1)\r\n>>    - openai/gpt-4.1-mini-2025-04-14 (openai/gpt-4.1-mini)\r\n>>    - openai/gpt-4.1-nano-2025-04-14 (openai/gpt-4.1-nano)\r\n>>\r\n>> Anthropic:\r\n>>\r\n>>    - anthropic/claude-opus-4-20250514 (anthropic/claude-opus-4-0)\r\n>>    - anthropic/claude-sonnet-4-20250514 (anthropic/claude-sonnet-4-0)\r\n>>\r\n>> Google:\r\n>>\r\n>>\r\n>>    - google/gemini-2.5-pro\r\n>>    - google/gemini-2.5-flash\r\n>>\r\n>> You can start using them right away by referencing the model IDs above.\r\n>> If you run into anything or have questions about performance differences,\r\n>> just reply here.\r\n>>\r\n>> Best regards,\r\n>>\r\n>> Tom\r\n>>\r\n>> On Mon, Feb 24, 2025 at 11:55 AM Tom Antonini <t3@notdiamond.ai> wrote:\r\n>>\r\n>>> Hi Robert,\r\n>>>\r\n>>> Thank you for reaching out! Although I cannot specify a timeline, we\r\n>>> will be supporting the latest Gemini experimental models. We’re working to\r\n>>> expand model availability based on demand and feasibility, so if there’s a\r\n>>> specific use case you’re considering, let me know and I'll gladly share\r\n>>> that with the team.\r\n>>>\r\n>>> Best,\r\n>>> Tom\r\n>>>\r\n>>> On Sat, Feb 22, 2025 at 6:46 AM Robert Ivanc <rob@awakeheart.net> wrote:\r\n>>>\r\n>>>> Hi!\r\n>>>>\r\n>>>> I wondered if you could support the latest gemini experimental\r\n>>>> models? gemini-2.0-flash-thinking-exp-01-21,\r\n>>>> gemini-2.0-pro-exp-02-05,gemini-2.0-flash-exp\r\n>>>>\r\n>>>> Best regards,\r\n>>>>\r\n>>>> Robert\r\n>>>>\r\n>>>>\n\n## Triage Analysis\n\n- **Intent**: other\n- **Confidence**: 0.85\n- **Risk Flags**: None\n- **Needs Clarification**: false\n- **Recommended Action**: escalate\n- **Reasoning**: The email is a response to an internal communication regarding model updates and does not contain a clear request or issue. It appears to be a confirmation of receipt rather than a support request, thus classified as internal with low urgency.\n\n## Your Task\n\nGenerate an escalation summary for this email. The summary will be used by Tier-2 support to quickly understand and handle this case.\n\nFocus on:\n1. What is the customer's core issue?\n2. What risks should Tier-2 be aware of?\n3. Why was this escalated (couldn't be handled automatically)?\n4. What specific facts are important?\n5. What should Tier-2 do first?\n\nRespond with valid JSON only."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121644623056875",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"issue_summary\": \"Customer acknowledged receipt of model update information but did not raise any specific issues or requests.\",\n  \"risk_flags\": [],\n  \"escalation_reason\": \"Email does not contain a clear request or issue, requiring human review to determine if further action is needed.\",\n  \"key_facts\": [\n    \"Customer: Robert Ivanc\",\n    \"Response to: Update on new model rollouts\",\n    \"No specific issues or requests mentioned\",\n    \"Date of response: June 2, 2025\"\n  ],\n  \"suggested_action\": \"Confirm with the customer if they have any questions or need assistance regarding the new models. If no further action is required, close the ticket.\",\n  \"confidence\": 0.85\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121648914049291",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1c8ecbe2e7389ff024ee072445e97b97",
+              "spanId": "f4788c77da946706",
+              "parentSpanId": "c9b97f056a8bf057",
+              "name": "email.process",
+              "kind": 1,
+              "startTimeUnixNano": "1772121641183000000",
+              "endTimeUnixNano": "1772121648917549584",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "1973384104d2ed29"
+                  }
+                },
+                {
+                  "key": "email.thread_id",
+                  "value": {
+                    "stringValue": "1952d0d5b44bba36"
+                  }
+                },
+                {
+                  "key": "email.sender_domain",
+                  "value": {
+                    "stringValue": "awakeheart.net"
+                  }
+                },
+                {
+                  "key": "email.action",
+                  "value": {
+                    "stringValue": "escalate"
+                  }
+                },
+                {
+                  "key": "email.duration_ms",
+                  "value": {
+                    "intValue": 7731
+                  }
+                },
+                {
+                  "key": "email.had_fallback",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "triage.intent",
+                  "value": {
+                    "stringValue": "other"
+                  }
+                },
+                {
+                  "key": "triage.confidence",
+                  "value": {
+                    "doubleValue": 0.85
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "batch-replay"
+          },
+          "spans": [
+            {
+              "traceId": "1c8ecbe2e7389ff024ee072445e97b97",
+              "spanId": "c9b97f056a8bf057",
+              "name": "batch.process_email",
+              "kind": 1,
+              "startTimeUnixNano": "1772121641183000000",
+              "endTimeUnixNano": "1772121648917828500",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "1973384104d2ed29"
+                  }
+                },
+                {
+                  "key": "email.sender",
+                  "value": {
+                    "stringValue": "Robert Ivanc <rob@awakeheart.net>"
+                  }
+                },
+                {
+                  "key": "batch.index",
+                  "value": {
+                    "intValue": 237
+                  }
+                },
+                {
+                  "key": "batch.total",
+                  "value": {
+                    "intValue": 284
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

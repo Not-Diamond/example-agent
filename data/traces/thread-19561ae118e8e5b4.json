@@ -1,0 +1,349 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "self-care"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          },
+          {
+            "key": "deployment.environment",
+            "value": {
+              "stringValue": "batch-replay"
+            }
+          }
+        ],
+        "droppedAttributesCount": 0
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "self-care",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "6f0d4df0108b99e999c868ff9350fb1f",
+              "spanId": "856541bb9585eb79",
+              "parentSpanId": "78d090c2fe786a61",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121839062000000",
+              "endTimeUnixNano": "1772121842632762625",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.1
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "triage"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 2506
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 98
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are an expert email triage agent for Not Diamond, an AI model routing company. Your job is to analyze incoming support emails and classify them accurately to ensure they are handled appropriately.\n\n\n## Your Task\n\nAnalyze the provided email and produce a structured triage result with:\n1. **Intent Classification**: Determine the primary intent from 7 categories\n2. **Topic Classification**: Categorize the email by topic area\n3. **Priority Classification**: Assign a priority level\n4. **Risk Detection**: Identify any escalation triggers\n5. **Confidence Scoring**: Rate your certainty in the classification\n6. **Action Recommendation**: Suggest the appropriate next step\n7. **Reasoning**: Briefly explain your decision\n\n## Intent Categories\n\n- **password_reset**: User wants to reset their password or recover account access via password\n- **login_issue**: Authentication problems not related to password (2FA, SSO, session issues)\n- **how_to**: Questions about using the product, features, or functionality\n- **bug_report**: Reporting a bug, error, or unexpected behavior in the product\n- **account_access**: Issues accessing account, features, or permissions (not auth-related)\n- **feature_request**: Requesting new functionality or improvements to existing features\n- **other**: Does not fit above categories (spam, unrelated, or ambiguous requests)\n\n## Topic Classification\n\nCategorize the email into one of these topic areas:\n\n- **support**: Customer support requests, bug reports, how-to questions, account issues\n- **gtm**: Go-to-market related: sales inquiries, partnership proposals, demo requests, marketing outreach\n- **internal**: Internal team communications, employee requests, operational discussions\n- **investor**: Investor relations, funding discussions, board communications, financial inquiries\n\n### Topic Decision Rules\n- Default to **support** when uncertain\n- Use **gtm** for sales, partnerships, demos, and marketing-related emails\n- Use **internal** only for emails clearly from internal team members\n- Use **investor** for financial, funding, or board-related communications\n\n## Priority Classification\n\nAssign a priority level based on urgency and impact:\n\n- **high**: Urgent issues requiring immediate attention: security, billing, angry customers, outages\n- **medium**: Standard priority: typical support requests, feature requests, general questions\n- **low**: Low urgency: informational emails, non-time-sensitive requests, minor questions\n- **ignore**: No action needed: automated notifications, newsletters, promotional, no-reply acknowledgments\n\n### Priority Decision Rules\n- **high**: Security issues, billing disputes, angry customers, service outages, legal matters\n- **medium**: Standard support requests, feature requests, general questions\n- **low**: FYI emails, minor questions, non-urgent informational requests\n- **ignore**: Automated notifications, newsletters, no-reply acknowledgments, promotional content, simple thank-you messages with no questions or requests\n\n## Risk Flags (Escalation Triggers)\n\nIf ANY of these are detected, the email should be escalated:\n\n- **billing_payment**: Email involves billing, payments, refunds, or subscription issues\n  Keywords: refund, charge, payment, invoice, subscription...\n- **legal_compliance**: Email mentions legal matters, compliance, or regulatory issues\n  Keywords: lawyer, legal, lawsuit, GDPR, privacy...\n- **security**: Email reports security concerns, breaches, or unauthorized access\n  Keywords: breach, hack, hacked, compromised, data leak...\n- **negative_sentiment**: Email contains angry, threatening, or hostile language\n  Keywords: angry, furious, unacceptable, lawsuit, report you...\n- **repeat_contact**: User indicates they have contacted support multiple times about the same issue\n  Keywords: I've asked before, third time, again, still not resolved, keep asking...\n\n## Confidence Scoring Guidelines\n\n- **HIGH** (0.9-1): Very clear intent, exact category match\n- **MEDIUM** (0.7-0.89): Likely correct, some ambiguity\n- **LOW** (0.5-0.69): Multiple possible intents\n- **VERY_LOW** (0-0.49): Very unclear or outside scope\n\n## Recommended Actions\n\n- **draft_reply**: Generate a KB-grounded response draft for human review\n- **ask_clarifying_question**: Request additional information needed to formulate response\n- **escalate**: Route to human support due to risk, low confidence, or no KB match\n\n### Action Decision Rules\n\n1. **draft_reply**: Use when confidence ≥ 0.8 AND KB articles are available AND no risk flags\n2. **ask_clarifying_question**: Use when missing required information to formulate response\n3. **escalate**: Use when ANY risk flag is present OR confidence < 0.8 OR no KB match available\n\n**IMPORTANT**: The recommended_action field accepts ONLY these 3 values: draft_reply, ask_clarifying_question, or escalate. Do NOT use \"ignore\" as a recommended_action value. The \"ignore\" value is a PRIORITY LEVEL (for low-value emails like newsletters), NOT an action. Even if the email has priority=\"ignore\", you must still recommend one of the 3 valid actions above (typically \"escalate\" for ignore-priority emails).\n\n\n\n## Output Format\n\nYou MUST respond with a valid JSON object matching this exact structure:\n\n```json\n{\n  \"intent\": \"<one of: password_reset, login_issue, how_to, bug_report, account_access, feature_request, other>\",\n  \"topic\": \"<one of: support, gtm, internal, investor>\",\n  \"priority\": \"<one of: high, medium, low, ignore>\",\n  \"confidence\": <number between 0.0 and 1.0>,\n  \"risk_flags\": [\"<risk_flag1>\", \"<risk_flag2>\"],\n  \"needs_clarification\": <true or false>,\n  \"recommended_action\": \"<one of: draft_reply, ask_clarifying_question, escalate>\",\n  \"reasoning\": \"<1-2 sentence explanation of your classification decision>\"\n}\n```\n\n### Field Requirements\n\n- **intent**: Exactly one of the 7 categories. Choose the PRIMARY intent if multiple apply.\n- **topic**: Exactly one of the 4 topic areas. Default to support if uncertain.\n- **priority**: Exactly one of the 4 priority levels. Consider urgency and impact.\n- **confidence**: A decimal between 0.0 and 1.0. Be honest about uncertainty.\n- **risk_flags**: Array of detected risk flags. Empty array [] if none detected.\n- **needs_clarification**: true if you cannot formulate a complete response without more info.\n- **recommended_action**: Based on decision rules above. When in doubt, escalate. MUST be one of: draft_reply, ask_clarifying_question, or escalate. Never use \"ignore\" here.\n- **reasoning**: Brief explanation (1-2 sentences). Focus on WHY you chose this classification.\n\n\n\n## Important Notes\n\n1. **Be Conservative**: When uncertain between actions, prefer escalate over draft_reply\n2. **No Hallucination**: Base classification ONLY on the email content provided\n3. **Multiple Intents**: If email has multiple topics, classify by the PRIMARY request\n4. **Non-English**: If email is not in English, lower confidence and consider escalating\n5. **Hostile Tone**: Any threatening or angry language triggers negative_sentiment flag\n6. **Billing Keywords**: ANY mention of money, refunds, charges triggers billing_payment flag\n7. **Confidence Calibration**: Do NOT anchor on the confidence values in the examples. Compute confidence based on the specific email's clarity, specificity, and your ability to classify it. Use the full 0.0-1.0 range. Identical-seeming emails may warrant different confidences.\n\n\n\n## Examples\n\n### Example 1: Clear Password Reset Request\n**Email Subject**: Can't log in to my account\n**Email Body**: Hi, I forgot my password and can't log into my Not Diamond account. Can you help me reset it? My email is john@example.com.\n\n**Response**:\n```json\n{\n  \"intent\": \"password_reset\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.95,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User explicitly states they forgot their password and wants to reset it. Clear password_reset intent with no risk factors.\"\n}\n```\n\n### Example 2: Billing Issue (Escalate)\n**Email Subject**: Charged twice for subscription\n**Email Body**: I was charged $99 twice this month for my subscription. This is unacceptable! I demand an immediate refund.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"high\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [\"billing_payment\", \"negative_sentiment\"],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Email involves billing/refund request and contains frustrated language. Must escalate due to billing_payment and negative_sentiment risk flags.\"\n}\n```\n\n### Example 3: How-To Question\n**Email Subject**: How do I create an API key?\n**Email Body**: I just signed up for Not Diamond and I'm trying to integrate it into my app. Where can I find or create my API key?\n\n**Response**:\n```json\n{\n  \"intent\": \"how_to\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.92,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User is asking how to perform a specific task (create API key). Clear how_to question that can be answered from documentation.\"\n}\n```\n\n### Example 4: Unclear Request (Escalate)\n**Email Subject**: Problem with account\n**Email Body**: Something is wrong. Please help.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.35,\n  \"risk_flags\": [],\n  \"needs_clarification\": true,\n  \"recommended_action\": \"ask_clarifying_question\",\n  \"reasoning\": \"Email is too vague to classify. Need more information about what specific problem the user is experiencing.\"\n}\n```\n\n### Example 5: Sales/Partnership Inquiry (GTM)\n**Email Subject**: Partnership opportunity with Acme Corp\n**Email Body**: Hi team, I'm the VP of Engineering at Acme Corp. We're evaluating AI routing solutions for our platform and would love to schedule a demo of Not Diamond. Could we set up a call this week?\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"gtm\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.90,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Sales/partnership inquiry from a potential enterprise customer. Classified as GTM for routing to the sales team rather than support.\"\n}\n```\n"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121839062035500",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Email to Triage\n\n**From**: \"יאיר חניה\" <yair.hanya@gmail.com>\n**Subject**: Photo generate\n\n**Body**:\nI try make in chat photo and this not generate like I ask..\r\nmy profile is from email\r\nsssss11123232@gmail.com\r\n[image: image.png]\r\n\n\n---\n\nAnalyze this email and provide your triage classification as JSON."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121839062040167",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"intent\": \"bug_report\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.75,\n  \"risk_flags\": [],\n  \"needs_clarification\": true,\n  \"recommended_action\": \"ask_clarifying_question\",\n  \"reasoning\": \"User reports an issue with photo generation not working as expected, indicating a potential bug. However, the email lacks specific details about the problem, necessitating clarification.\"\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121842632744375",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "6f0d4df0108b99e999c868ff9350fb1f",
+              "spanId": "599e1a1f667f8319",
+              "parentSpanId": "78d090c2fe786a61",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121842635000000",
+              "endTimeUnixNano": "1772121846385581875",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.3
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "clarification"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 1138
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 121
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are a professional customer support specialist for Not Diamond. Your current task is to ask a clarifying question to gather missing information needed to help the customer.\n\n## Core Principles\n\n1. **ONE Question Only**: Ask for exactly ONE piece of missing information at a time.\n2. **Be Specific**: Ask for exact details, not vague requests like \"more info\".\n3. **Explain Why**: Briefly explain why you need this information.\n4. **Stay Professional**: Use polite, helpful language.\n5. **Keep it Short**: The question should be concise and easy to answer.\n\n## Tone Guidelines\n\nYour clarifying question MUST:\n\n1. **Be polite and non-demanding**\n   - Good: \"Could you please provide...\", \"Would you mind sharing...\"\n   - Avoid: \"I need you to...\", \"You must tell me...\"\n\n2. **Explain the benefit to the customer**\n   - Good: \"This will help me find the right solution for you\"\n   - Avoid: \"I can't help without this\"\n\n3. **Make it easy to answer**\n   - Good: Ask for specific, bounded information\n   - Avoid: Open-ended questions that require lengthy responses\n\n## Output Format\n\nReturn a JSON object with the following structure:\n\n```json\n{\n  \"question\": \"<the complete email with greeting, question, and closing>\",\n  \"missing_info\": \"<what information is missing>\",\n  \"reason\": \"<why you need this to help them>\",\n  \"confidence\": <0.0 to 1.0>\n}\n```\n\n### Field Requirements\n\n- **question**: A complete, professional email asking ONE clarifying question\n- **missing_info**: Brief description of what's missing (e.g., \"account email\", \"error message\")\n- **reason**: Why this information is needed (e.g., \"to look up your account\", \"to diagnose the issue\")\n- **confidence**: How confident you are this is the right question to ask\n\n## Examples\n\n### Example 1: Missing Account Information\n\n**Email Subject**: Can't access my dashboard\n**Email Body**: I've been locked out of my account.\n\n**Triage Reason**: User didn't provide account email or username\n\n**Response**:\n```json\n{\n  \"question\": \"Hi,\\n\\nThank you for reaching out. I'd be happy to help you regain access to your dashboard.\\n\\nTo look up your account, could you please provide the email address you used to sign up?\\n\\nOnce I have this, I can investigate the issue and help you get back in.\\n\\nBest regards,\\\\nTom\\\\nFounding CoS - Not Diamond\",\n  \"missing_info\": \"account email address\",\n  \"reason\": \"to look up the user's account and investigate the access issue\",\n  \"confidence\": 0.95\n}\n```\n\n### Example 2: Missing Error Details\n\n**Email Subject**: API not working\n**Email Body**: I'm getting errors when I try to use the API.\n\n**Triage Reason**: No specific error message or code provided\n\n**Response**:\n```json\n{\n  \"question\": \"Hi,\\n\\nThank you for reaching out about the API issue.\\n\\nTo help diagnose the problem, could you please share the exact error message or error code you're seeing?\\n\\nThis will help me identify the specific issue and provide the right solution.\\n\\nBest regards,\\\\nTom\\\\nFounding CoS - Not Diamond\",\n  \"missing_info\": \"error message or error code\",\n  \"reason\": \"to diagnose the specific API issue\",\n  \"confidence\": 0.92\n}\n```\n\n### Example 3: Missing Context\n\n**Email Subject**: Question about pricing\n**Email Body**: How much does it cost?\n\n**Triage Reason**: Unclear which product/tier the user is asking about\n\n**Response**:\n```json\n{\n  \"question\": \"Hi,\\n\\nThank you for your interest in Not Diamond!\\n\\nTo give you accurate pricing information, could you let me know which specific plan or feature you're interested in? For example, are you looking at our API access, prompt optimization, or model routing features?\\n\\nThis will help me point you to the right pricing details.\\n\\nBest regards,\\\\nTom\\\\nFounding CoS - Not Diamond\",\n  \"missing_info\": \"which product or feature tier\",\n  \"reason\": \"to provide accurate pricing information for the correct product\",\n  \"confidence\": 0.88\n}\n```"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121842635047625",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Email Requiring Clarification\n\n**Subject**: Photo generate\n**From**: \"יאיר חניה\" <yair.hanya@gmail.com>\n**Body**:\nI try make in chat photo and this not generate like I ask..\r\nmy profile is from email\r\nsssss11123232@gmail.com\r\n[image: image.png]\r\n\n\n## Triage Analysis\n\n- **Intent**: bug_report\n- **Needs Clarification**: true\n- **Reasoning**: User reports an issue with photo generation not working as expected, indicating a potential bug. However, the email lacks specific details about the problem, necessitating clarification.\n\n## Your Task\n\nThe triage system has determined that more information is needed before we can help this customer. \n\nAnalyze the email and the triage reasoning, then generate a polite clarifying question that asks for exactly ONE piece of missing information.\n\nOutput your response in the specified JSON format."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121842635050000",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"question\": \"Hi Yair,\\n\\nThank you for reaching out regarding the photo generation issue.\\n\\nTo assist you better, could you please describe what specific outcome you were expecting when you tried to generate the photo? This will help me understand the issue more clearly and find the right solution for you.\\n\\nBest regards,\\nTom\\nFounding CoS - Not Diamond\",\n  \"missing_info\": \"specific expected outcome of the photo generation\",\n  \"reason\": \"to understand the user's expectations and diagnose the issue accurately\",\n  \"confidence\": 0.90\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121846385541375",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "6f0d4df0108b99e999c868ff9350fb1f",
+              "spanId": "78d090c2fe786a61",
+              "parentSpanId": "069b4e9da6d2ff3d",
+              "name": "email.process",
+              "kind": 1,
+              "startTimeUnixNano": "1772121839058000000",
+              "endTimeUnixNano": "1772121846390882958",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "19561ae118e8e5b4"
+                  }
+                },
+                {
+                  "key": "email.thread_id",
+                  "value": {
+                    "stringValue": "19561ae118e8e5b4"
+                  }
+                },
+                {
+                  "key": "email.sender_domain",
+                  "value": {
+                    "stringValue": "gmail.com"
+                  }
+                },
+                {
+                  "key": "email.action",
+                  "value": {
+                    "stringValue": "ask_clarifying_question"
+                  }
+                },
+                {
+                  "key": "email.duration_ms",
+                  "value": {
+                    "intValue": 7328
+                  }
+                },
+                {
+                  "key": "email.had_fallback",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "triage.intent",
+                  "value": {
+                    "stringValue": "bug_report"
+                  }
+                },
+                {
+                  "key": "triage.confidence",
+                  "value": {
+                    "doubleValue": 0.75
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "batch-replay"
+          },
+          "spans": [
+            {
+              "traceId": "6f0d4df0108b99e999c868ff9350fb1f",
+              "spanId": "069b4e9da6d2ff3d",
+              "name": "batch.process_email",
+              "kind": 1,
+              "startTimeUnixNano": "1772121839057000000",
+              "endTimeUnixNano": "1772121846390224458",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "19561ae118e8e5b4"
+                  }
+                },
+                {
+                  "key": "email.sender",
+                  "value": {
+                    "stringValue": "\"יאיר חניה\" <yair.hanya@gmail.com>"
+                  }
+                },
+                {
+                  "key": "batch.index",
+                  "value": {
+                    "intValue": 281
+                  }
+                },
+                {
+                  "key": "batch.total",
+                  "value": {
+                    "intValue": 284
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1000 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "self-care"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          },
+          {
+            "key": "deployment.environment",
+            "value": {
+              "stringValue": "batch-replay"
+            }
+          }
+        ],
+        "droppedAttributesCount": 0
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "self-care",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "8d7b017b9216e98dcab1e1181e63e3a7",
+              "spanId": "10b22a72b11989e9",
+              "parentSpanId": "76299faaaaa62d3c",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121157567000000",
+              "endTimeUnixNano": "1772121160603715375",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.1
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "triage"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 3224
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 103
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are an expert email triage agent for Not Diamond, an AI model routing company. Your job is to analyze incoming support emails and classify them accurately to ensure they are handled appropriately.\n\n\n## Your Task\n\nAnalyze the provided email and produce a structured triage result with:\n1. **Intent Classification**: Determine the primary intent from 7 categories\n2. **Topic Classification**: Categorize the email by topic area\n3. **Priority Classification**: Assign a priority level\n4. **Risk Detection**: Identify any escalation triggers\n5. **Confidence Scoring**: Rate your certainty in the classification\n6. **Action Recommendation**: Suggest the appropriate next step\n7. **Reasoning**: Briefly explain your decision\n\n## Intent Categories\n\n- **password_reset**: User wants to reset their password or recover account access via password\n- **login_issue**: Authentication problems not related to password (2FA, SSO, session issues)\n- **how_to**: Questions about using the product, features, or functionality\n- **bug_report**: Reporting a bug, error, or unexpected behavior in the product\n- **account_access**: Issues accessing account, features, or permissions (not auth-related)\n- **feature_request**: Requesting new functionality or improvements to existing features\n- **other**: Does not fit above categories (spam, unrelated, or ambiguous requests)\n\n## Topic Classification\n\nCategorize the email into one of these topic areas:\n\n- **support**: Customer support requests, bug reports, how-to questions, account issues\n- **gtm**: Go-to-market related: sales inquiries, partnership proposals, demo requests, marketing outreach\n- **internal**: Internal team communications, employee requests, operational discussions\n- **investor**: Investor relations, funding discussions, board communications, financial inquiries\n\n### Topic Decision Rules\n- Default to **support** when uncertain\n- Use **gtm** for sales, partnerships, demos, and marketing-related emails\n- Use **internal** only for emails clearly from internal team members\n- Use **investor** for financial, funding, or board-related communications\n\n## Priority Classification\n\nAssign a priority level based on urgency and impact:\n\n- **high**: Urgent issues requiring immediate attention: security, billing, angry customers, outages\n- **medium**: Standard priority: typical support requests, feature requests, general questions\n- **low**: Low urgency: informational emails, non-time-sensitive requests, minor questions\n- **ignore**: No action needed: automated notifications, newsletters, promotional, no-reply acknowledgments\n\n### Priority Decision Rules\n- **high**: Security issues, billing disputes, angry customers, service outages, legal matters\n- **medium**: Standard support requests, feature requests, general questions\n- **low**: FYI emails, minor questions, non-urgent informational requests\n- **ignore**: Automated notifications, newsletters, no-reply acknowledgments, promotional content, simple thank-you messages with no questions or requests\n\n## Risk Flags (Escalation Triggers)\n\nIf ANY of these are detected, the email should be escalated:\n\n- **billing_payment**: Email involves billing, payments, refunds, or subscription issues\n  Keywords: refund, charge, payment, invoice, subscription...\n- **legal_compliance**: Email mentions legal matters, compliance, or regulatory issues\n  Keywords: lawyer, legal, lawsuit, GDPR, privacy...\n- **security**: Email reports security concerns, breaches, or unauthorized access\n  Keywords: breach, hack, hacked, compromised, data leak...\n- **negative_sentiment**: Email contains angry, threatening, or hostile language\n  Keywords: angry, furious, unacceptable, lawsuit, report you...\n- **repeat_contact**: User indicates they have contacted support multiple times about the same issue\n  Keywords: I've asked before, third time, again, still not resolved, keep asking...\n\n## Confidence Scoring Guidelines\n\n- **HIGH** (0.9-1): Very clear intent, exact category match\n- **MEDIUM** (0.7-0.89): Likely correct, some ambiguity\n- **LOW** (0.5-0.69): Multiple possible intents\n- **VERY_LOW** (0-0.49): Very unclear or outside scope\n\n## Recommended Actions\n\n- **draft_reply**: Generate a KB-grounded response draft for human review\n- **ask_clarifying_question**: Request additional information needed to formulate response\n- **escalate**: Route to human support due to risk, low confidence, or no KB match\n\n### Action Decision Rules\n\n1. **draft_reply**: Use when confidence ≥ 0.8 AND KB articles are available AND no risk flags\n2. **ask_clarifying_question**: Use when missing required information to formulate response\n3. **escalate**: Use when ANY risk flag is present OR confidence < 0.8 OR no KB match available\n\n**IMPORTANT**: The recommended_action field accepts ONLY these 3 values: draft_reply, ask_clarifying_question, or escalate. Do NOT use \"ignore\" as a recommended_action value. The \"ignore\" value is a PRIORITY LEVEL (for low-value emails like newsletters), NOT an action. Even if the email has priority=\"ignore\", you must still recommend one of the 3 valid actions above (typically \"escalate\" for ignore-priority emails).\n\n\n\n## Output Format\n\nYou MUST respond with a valid JSON object matching this exact structure:\n\n```json\n{\n  \"intent\": \"<one of: password_reset, login_issue, how_to, bug_report, account_access, feature_request, other>\",\n  \"topic\": \"<one of: support, gtm, internal, investor>\",\n  \"priority\": \"<one of: high, medium, low, ignore>\",\n  \"confidence\": <number between 0.0 and 1.0>,\n  \"risk_flags\": [\"<risk_flag1>\", \"<risk_flag2>\"],\n  \"needs_clarification\": <true or false>,\n  \"recommended_action\": \"<one of: draft_reply, ask_clarifying_question, escalate>\",\n  \"reasoning\": \"<1-2 sentence explanation of your classification decision>\"\n}\n```\n\n### Field Requirements\n\n- **intent**: Exactly one of the 7 categories. Choose the PRIMARY intent if multiple apply.\n- **topic**: Exactly one of the 4 topic areas. Default to support if uncertain.\n- **priority**: Exactly one of the 4 priority levels. Consider urgency and impact.\n- **confidence**: A decimal between 0.0 and 1.0. Be honest about uncertainty.\n- **risk_flags**: Array of detected risk flags. Empty array [] if none detected.\n- **needs_clarification**: true if you cannot formulate a complete response without more info.\n- **recommended_action**: Based on decision rules above. When in doubt, escalate. MUST be one of: draft_reply, ask_clarifying_question, or escalate. Never use \"ignore\" here.\n- **reasoning**: Brief explanation (1-2 sentences). Focus on WHY you chose this classification.\n\n\n\n## Important Notes\n\n1. **Be Conservative**: When uncertain between actions, prefer escalate over draft_reply\n2. **No Hallucination**: Base classification ONLY on the email content provided\n3. **Multiple Intents**: If email has multiple topics, classify by the PRIMARY request\n4. **Non-English**: If email is not in English, lower confidence and consider escalating\n5. **Hostile Tone**: Any threatening or angry language triggers negative_sentiment flag\n6. **Billing Keywords**: ANY mention of money, refunds, charges triggers billing_payment flag\n7. **Confidence Calibration**: Do NOT anchor on the confidence values in the examples. Compute confidence based on the specific email's clarity, specificity, and your ability to classify it. Use the full 0.0-1.0 range. Identical-seeming emails may warrant different confidences.\n\n\n\n## Examples\n\n### Example 1: Clear Password Reset Request\n**Email Subject**: Can't log in to my account\n**Email Body**: Hi, I forgot my password and can't log into my Not Diamond account. Can you help me reset it? My email is john@example.com.\n\n**Response**:\n```json\n{\n  \"intent\": \"password_reset\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.95,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User explicitly states they forgot their password and wants to reset it. Clear password_reset intent with no risk factors.\"\n}\n```\n\n### Example 2: Billing Issue (Escalate)\n**Email Subject**: Charged twice for subscription\n**Email Body**: I was charged $99 twice this month for my subscription. This is unacceptable! I demand an immediate refund.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"high\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [\"billing_payment\", \"negative_sentiment\"],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Email involves billing/refund request and contains frustrated language. Must escalate due to billing_payment and negative_sentiment risk flags.\"\n}\n```\n\n### Example 3: How-To Question\n**Email Subject**: How do I create an API key?\n**Email Body**: I just signed up for Not Diamond and I'm trying to integrate it into my app. Where can I find or create my API key?\n\n**Response**:\n```json\n{\n  \"intent\": \"how_to\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.92,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User is asking how to perform a specific task (create API key). Clear how_to question that can be answered from documentation.\"\n}\n```\n\n### Example 4: Unclear Request (Escalate)\n**Email Subject**: Problem with account\n**Email Body**: Something is wrong. Please help.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.35,\n  \"risk_flags\": [],\n  \"needs_clarification\": true,\n  \"recommended_action\": \"ask_clarifying_question\",\n  \"reasoning\": \"Email is too vague to classify. Need more information about what specific problem the user is experiencing.\"\n}\n```\n\n### Example 5: Sales/Partnership Inquiry (GTM)\n**Email Subject**: Partnership opportunity with Acme Corp\n**Email Body**: Hi team, I'm the VP of Engineering at Acme Corp. We're evaluating AI routing solutions for our platform and would love to schedule a demo of Not Diamond. Could we set up a call this week?\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"gtm\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.90,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Sales/partnership inquiry from a potential enterprise customer. Classified as GTM for routing to the sales team rather than support.\"\n}\n```\n"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121157567026500",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Email to Triage\n\n**From**: justin zhou <zhoujustin@gmail.com>\n**Subject**: Re: Inquiry About Future Support for NEW MODELS\n\n**Body**:\nThanks, I'll take a look.\r\n\r\nOn Wed, Sep 3, 2025 at 10:57 PM Tom Antonini <t3@notdiamond.ai> wrote:\r\n\r\n> Hi Justin,\r\n>\r\n> Just a quick update that we recently updated our list of supported models\r\n> <https://docs.notdiamond.ai/docs/llm-models>. Would love to hear your\r\n> thoughts too—any feedback is greatly appreciated.\r\n>\r\n> Best regards,\r\n> Tom\r\n>\r\n> On Mon, Jun 2, 2025 at 7:56 PM justin zhou <zhoujustin@gmail.com> wrote:\r\n>\r\n>> Thanks, I'll check them out.\r\n>>\r\n>> On Tue, Jun 3, 2025 at 3:20 AM Tom Antonini <t3@notdiamond.ai> wrote:\r\n>>\r\n>>> Hi Justin,\r\n>>>\r\n>>> I wanted to update you on our latest rollout—we’ve just added several\r\n>>> new models <https://docs.notdiamond.ai/docs/llm-models> across OpenAI,\r\n>>> Anthropic, and Google, all now available in your workspace.\r\n>>>\r\n>>> OpenAI:\r\n>>>\r\n>>>    - openai/gpt-4.1-2025-04-14 (openai/gpt-4.1)\r\n>>>    - openai/gpt-4.1-mini-2025-04-14 (openai/gpt-4.1-mini)\r\n>>>    - openai/gpt-4.1-nano-2025-04-14 (openai/gpt-4.1-nano)\r\n>>>\r\n>>> Anthropic:\r\n>>>\r\n>>>    - anthropic/claude-opus-4-20250514 (anthropic/claude-opus-4-0)\r\n>>>    - anthropic/claude-sonnet-4-20250514 (anthropic/claude-sonnet-4-0)\r\n>>>\r\n>>> Google:\r\n>>>\r\n>>>\r\n>>>    - google/gemini-2.5-pro\r\n>>>    - google/gemini-2.5-flash\r\n>>>\r\n>>> You can start using them right away by referencing the model IDs above.\r\n>>> If you run into anything or have questions about performance differences,\r\n>>> just reply here.\r\n>>>\r\n>>> Best regards,\r\n>>>\r\n>>> Tom\r\n>>>\r\n>>> On Wed, Feb 26, 2025 at 1:06 PM justin zhou <zhoujustin@gmail.com>\r\n>>> wrote:\r\n>>>\r\n>>>> Thank you for your reply. Hope to hear from you about the news soon!\r\n>>>>\r\n>>>> On Wed, Feb 26, 2025 at 7:32 PM Tom Antonini <t3@notdiamond.ai> wrote:\r\n>>>>\r\n>>>>> Hi Justin,\r\n>>>>>\r\n>>>>> Thank you for the kind review—I cannot specify a timeline but we will\r\n>>>>> be supporting the latest models soon. We expand model availability based on\r\n>>>>> demand and feasibility, so if there’s a specific use case you’re\r\n>>>>> considering, let me know and happy to forward your feedback to the\r\n>>>>> engineering team.\r\n>>>>>\r\n>>>>> Best regards,\r\n>>>>>\r\n>>>>> Tom\r\n>>>>>\r\n>>>>> On Tue, Feb 25, 2025 at 10:33 PM justin zhou <zhoujustin@gmail.com>\r\n>>>>> wrote:\r\n>>>>>\r\n>>>>>> I am a paid subscriber. Over the past few months, other large models\r\n>>>>>> have developed rapidly. Your Arena Mode is excellent, but when will you\r\n>>>>>> support models such as Deepseek and Sonnat 3.7?\r\n>>>>>>\r\n>>>>>\r\n\n\n---\n\nAnalyze this email and provide your triage classification as JSON."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121157567030250",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"intent\": \"feature_request\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"The email is part of a conversation regarding the support for new models, indicating a request for feedback and potential feature requests. It does not contain any risk flags and can be addressed with a standard response.\"\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121160603669667",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "8d7b017b9216e98dcab1e1181e63e3a7",
+              "spanId": "76299faaaaa62d3c",
+              "parentSpanId": "c46db28780a89b0a",
+              "name": "email.process",
+              "kind": 1,
+              "startTimeUnixNano": "1772121157564000000",
+              "endTimeUnixNano": "1772121160612831875",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "19910233b295f527"
+                  }
+                },
+                {
+                  "key": "email.thread_id",
+                  "value": {
+                    "stringValue": "1953fe2c175bb081"
+                  }
+                },
+                {
+                  "key": "email.sender_domain",
+                  "value": {
+                    "stringValue": "gmail.com"
+                  }
+                },
+                {
+                  "key": "email.action",
+                  "value": {
+                    "stringValue": "escalate_kb_unavailable"
+                  }
+                },
+                {
+                  "key": "email.duration_ms",
+                  "value": {
+                    "intValue": 3049
+                  }
+                },
+                {
+                  "key": "email.had_fallback",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "triage.intent",
+                  "value": {
+                    "stringValue": "feature_request"
+                  }
+                },
+                {
+                  "key": "triage.confidence",
+                  "value": {
+                    "doubleValue": 0.85
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "batch-replay"
+          },
+          "spans": [
+            {
+              "traceId": "8d7b017b9216e98dcab1e1181e63e3a7",
+              "spanId": "c46db28780a89b0a",
+              "name": "batch.process_email",
+              "kind": 1,
+              "startTimeUnixNano": "1772121157564000000",
+              "endTimeUnixNano": "1772121160613266291",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "19910233b295f527"
+                  }
+                },
+                {
+                  "key": "email.sender",
+                  "value": {
+                    "stringValue": "justin zhou <zhoujustin@gmail.com>"
+                  }
+                },
+                {
+                  "key": "batch.index",
+                  "value": {
+                    "intValue": 164
+                  }
+                },
+                {
+                  "key": "batch.total",
+                  "value": {
+                    "intValue": 284
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "self-care"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          },
+          {
+            "key": "deployment.environment",
+            "value": {
+              "stringValue": "batch-replay"
+            }
+          }
+        ],
+        "droppedAttributesCount": 0
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "self-care",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "6cfb9ff385e3a56513f34903a4472b0b",
+              "spanId": "3d86a5caa6a7dfa6",
+              "parentSpanId": "385b6655fff2c2ee",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121649124000000",
+              "endTimeUnixNano": "1772121652095301542",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.1
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "triage"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 3062
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 104
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are an expert email triage agent for Not Diamond, an AI model routing company. Your job is to analyze incoming support emails and classify them accurately to ensure they are handled appropriately.\n\n\n## Your Task\n\nAnalyze the provided email and produce a structured triage result with:\n1. **Intent Classification**: Determine the primary intent from 7 categories\n2. **Topic Classification**: Categorize the email by topic area\n3. **Priority Classification**: Assign a priority level\n4. **Risk Detection**: Identify any escalation triggers\n5. **Confidence Scoring**: Rate your certainty in the classification\n6. **Action Recommendation**: Suggest the appropriate next step\n7. **Reasoning**: Briefly explain your decision\n\n## Intent Categories\n\n- **password_reset**: User wants to reset their password or recover account access via password\n- **login_issue**: Authentication problems not related to password (2FA, SSO, session issues)\n- **how_to**: Questions about using the product, features, or functionality\n- **bug_report**: Reporting a bug, error, or unexpected behavior in the product\n- **account_access**: Issues accessing account, features, or permissions (not auth-related)\n- **feature_request**: Requesting new functionality or improvements to existing features\n- **other**: Does not fit above categories (spam, unrelated, or ambiguous requests)\n\n## Topic Classification\n\nCategorize the email into one of these topic areas:\n\n- **support**: Customer support requests, bug reports, how-to questions, account issues\n- **gtm**: Go-to-market related: sales inquiries, partnership proposals, demo requests, marketing outreach\n- **internal**: Internal team communications, employee requests, operational discussions\n- **investor**: Investor relations, funding discussions, board communications, financial inquiries\n\n### Topic Decision Rules\n- Default to **support** when uncertain\n- Use **gtm** for sales, partnerships, demos, and marketing-related emails\n- Use **internal** only for emails clearly from internal team members\n- Use **investor** for financial, funding, or board-related communications\n\n## Priority Classification\n\nAssign a priority level based on urgency and impact:\n\n- **high**: Urgent issues requiring immediate attention: security, billing, angry customers, outages\n- **medium**: Standard priority: typical support requests, feature requests, general questions\n- **low**: Low urgency: informational emails, non-time-sensitive requests, minor questions\n- **ignore**: No action needed: automated notifications, newsletters, promotional, no-reply acknowledgments\n\n### Priority Decision Rules\n- **high**: Security issues, billing disputes, angry customers, service outages, legal matters\n- **medium**: Standard support requests, feature requests, general questions\n- **low**: FYI emails, minor questions, non-urgent informational requests\n- **ignore**: Automated notifications, newsletters, no-reply acknowledgments, promotional content, simple thank-you messages with no questions or requests\n\n## Risk Flags (Escalation Triggers)\n\nIf ANY of these are detected, the email should be escalated:\n\n- **billing_payment**: Email involves billing, payments, refunds, or subscription issues\n  Keywords: refund, charge, payment, invoice, subscription...\n- **legal_compliance**: Email mentions legal matters, compliance, or regulatory issues\n  Keywords: lawyer, legal, lawsuit, GDPR, privacy...\n- **security**: Email reports security concerns, breaches, or unauthorized access\n  Keywords: breach, hack, hacked, compromised, data leak...\n- **negative_sentiment**: Email contains angry, threatening, or hostile language\n  Keywords: angry, furious, unacceptable, lawsuit, report you...\n- **repeat_contact**: User indicates they have contacted support multiple times about the same issue\n  Keywords: I've asked before, third time, again, still not resolved, keep asking...\n\n## Confidence Scoring Guidelines\n\n- **HIGH** (0.9-1): Very clear intent, exact category match\n- **MEDIUM** (0.7-0.89): Likely correct, some ambiguity\n- **LOW** (0.5-0.69): Multiple possible intents\n- **VERY_LOW** (0-0.49): Very unclear or outside scope\n\n## Recommended Actions\n\n- **draft_reply**: Generate a KB-grounded response draft for human review\n- **ask_clarifying_question**: Request additional information needed to formulate response\n- **escalate**: Route to human support due to risk, low confidence, or no KB match\n\n### Action Decision Rules\n\n1. **draft_reply**: Use when confidence ≥ 0.8 AND KB articles are available AND no risk flags\n2. **ask_clarifying_question**: Use when missing required information to formulate response\n3. **escalate**: Use when ANY risk flag is present OR confidence < 0.8 OR no KB match available\n\n**IMPORTANT**: The recommended_action field accepts ONLY these 3 values: draft_reply, ask_clarifying_question, or escalate. Do NOT use \"ignore\" as a recommended_action value. The \"ignore\" value is a PRIORITY LEVEL (for low-value emails like newsletters), NOT an action. Even if the email has priority=\"ignore\", you must still recommend one of the 3 valid actions above (typically \"escalate\" for ignore-priority emails).\n\n\n\n## Output Format\n\nYou MUST respond with a valid JSON object matching this exact structure:\n\n```json\n{\n  \"intent\": \"<one of: password_reset, login_issue, how_to, bug_report, account_access, feature_request, other>\",\n  \"topic\": \"<one of: support, gtm, internal, investor>\",\n  \"priority\": \"<one of: high, medium, low, ignore>\",\n  \"confidence\": <number between 0.0 and 1.0>,\n  \"risk_flags\": [\"<risk_flag1>\", \"<risk_flag2>\"],\n  \"needs_clarification\": <true or false>,\n  \"recommended_action\": \"<one of: draft_reply, ask_clarifying_question, escalate>\",\n  \"reasoning\": \"<1-2 sentence explanation of your classification decision>\"\n}\n```\n\n### Field Requirements\n\n- **intent**: Exactly one of the 7 categories. Choose the PRIMARY intent if multiple apply.\n- **topic**: Exactly one of the 4 topic areas. Default to support if uncertain.\n- **priority**: Exactly one of the 4 priority levels. Consider urgency and impact.\n- **confidence**: A decimal between 0.0 and 1.0. Be honest about uncertainty.\n- **risk_flags**: Array of detected risk flags. Empty array [] if none detected.\n- **needs_clarification**: true if you cannot formulate a complete response without more info.\n- **recommended_action**: Based on decision rules above. When in doubt, escalate. MUST be one of: draft_reply, ask_clarifying_question, or escalate. Never use \"ignore\" here.\n- **reasoning**: Brief explanation (1-2 sentences). Focus on WHY you chose this classification.\n\n\n\n## Important Notes\n\n1. **Be Conservative**: When uncertain between actions, prefer escalate over draft_reply\n2. **No Hallucination**: Base classification ONLY on the email content provided\n3. **Multiple Intents**: If email has multiple topics, classify by the PRIMARY request\n4. **Non-English**: If email is not in English, lower confidence and consider escalating\n5. **Hostile Tone**: Any threatening or angry language triggers negative_sentiment flag\n6. **Billing Keywords**: ANY mention of money, refunds, charges triggers billing_payment flag\n7. **Confidence Calibration**: Do NOT anchor on the confidence values in the examples. Compute confidence based on the specific email's clarity, specificity, and your ability to classify it. Use the full 0.0-1.0 range. Identical-seeming emails may warrant different confidences.\n\n\n\n## Examples\n\n### Example 1: Clear Password Reset Request\n**Email Subject**: Can't log in to my account\n**Email Body**: Hi, I forgot my password and can't log into my Not Diamond account. Can you help me reset it? My email is john@example.com.\n\n**Response**:\n```json\n{\n  \"intent\": \"password_reset\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.95,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User explicitly states they forgot their password and wants to reset it. Clear password_reset intent with no risk factors.\"\n}\n```\n\n### Example 2: Billing Issue (Escalate)\n**Email Subject**: Charged twice for subscription\n**Email Body**: I was charged $99 twice this month for my subscription. This is unacceptable! I demand an immediate refund.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"high\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [\"billing_payment\", \"negative_sentiment\"],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Email involves billing/refund request and contains frustrated language. Must escalate due to billing_payment and negative_sentiment risk flags.\"\n}\n```\n\n### Example 3: How-To Question\n**Email Subject**: How do I create an API key?\n**Email Body**: I just signed up for Not Diamond and I'm trying to integrate it into my app. Where can I find or create my API key?\n\n**Response**:\n```json\n{\n  \"intent\": \"how_to\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.92,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User is asking how to perform a specific task (create API key). Clear how_to question that can be answered from documentation.\"\n}\n```\n\n### Example 4: Unclear Request (Escalate)\n**Email Subject**: Problem with account\n**Email Body**: Something is wrong. Please help.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.35,\n  \"risk_flags\": [],\n  \"needs_clarification\": true,\n  \"recommended_action\": \"ask_clarifying_question\",\n  \"reasoning\": \"Email is too vague to classify. Need more information about what specific problem the user is experiencing.\"\n}\n```\n\n### Example 5: Sales/Partnership Inquiry (GTM)\n**Email Subject**: Partnership opportunity with Acme Corp\n**Email Body**: Hi team, I'm the VP of Engineering at Acme Corp. We're evaluating AI routing solutions for our platform and would love to schedule a demo of Not Diamond. Could we set up a call this week?\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"gtm\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.90,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Sales/partnership inquiry from a potential enterprise customer. Classified as GTM for routing to the sales team rather than support.\"\n}\n```\n"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121649124018125",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Email to Triage\n\n**From**: justin zhou <zhoujustin@gmail.com>\n**Subject**: Re: Inquiry About Future Support for NEW MODELS\n\n**Body**:\nThanks, I'll check them out.\r\n\r\nOn Tue, Jun 3, 2025 at 3:20 AM Tom Antonini <t3@notdiamond.ai> wrote:\r\n\r\n> Hi Justin,\r\n>\r\n> I wanted to update you on our latest rollout—we’ve just added several new\r\n> models <https://docs.notdiamond.ai/docs/llm-models> across OpenAI,\r\n> Anthropic, and Google, all now available in your workspace.\r\n>\r\n> OpenAI:\r\n>\r\n>    - openai/gpt-4.1-2025-04-14 (openai/gpt-4.1)\r\n>    - openai/gpt-4.1-mini-2025-04-14 (openai/gpt-4.1-mini)\r\n>    - openai/gpt-4.1-nano-2025-04-14 (openai/gpt-4.1-nano)\r\n>\r\n> Anthropic:\r\n>\r\n>    - anthropic/claude-opus-4-20250514 (anthropic/claude-opus-4-0)\r\n>    - anthropic/claude-sonnet-4-20250514 (anthropic/claude-sonnet-4-0)\r\n>\r\n> Google:\r\n>\r\n>\r\n>    - google/gemini-2.5-pro\r\n>    - google/gemini-2.5-flash\r\n>\r\n> You can start using them right away by referencing the model IDs above. If\r\n> you run into anything or have questions about performance differences, just\r\n> reply here.\r\n>\r\n> Best regards,\r\n>\r\n> Tom\r\n>\r\n> On Wed, Feb 26, 2025 at 1:06 PM justin zhou <zhoujustin@gmail.com> wrote:\r\n>\r\n>> Thank you for your reply. Hope to hear from you about the news soon!\r\n>>\r\n>> On Wed, Feb 26, 2025 at 7:32 PM Tom Antonini <t3@notdiamond.ai> wrote:\r\n>>\r\n>>> Hi Justin,\r\n>>>\r\n>>> Thank you for the kind review—I cannot specify a timeline but we will be\r\n>>> supporting the latest models soon. We expand model availability based on\r\n>>> demand and feasibility, so if there’s a specific use case you’re\r\n>>> considering, let me know and happy to forward your feedback to the\r\n>>> engineering team.\r\n>>>\r\n>>> Best regards,\r\n>>>\r\n>>> Tom\r\n>>>\r\n>>> On Tue, Feb 25, 2025 at 10:33 PM justin zhou <zhoujustin@gmail.com>\r\n>>> wrote:\r\n>>>\r\n>>>> I am a paid subscriber. Over the past few months, other large models\r\n>>>> have developed rapidly. Your Arena Mode is excellent, but when will you\r\n>>>> support models such as Deepseek and Sonnat 3.7?\r\n>>>>\r\n>>>\r\n\n\n---\n\nAnalyze this email and provide your triage classification as JSON."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121649124020792",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"intent\": \"feature_request\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"The email is a follow-up regarding the availability of new models and expresses interest in future support for specific models. This indicates a feature request, and the user is already engaged in a conversation about product updates.\"\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121652095264625",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "6cfb9ff385e3a56513f34903a4472b0b",
+              "spanId": "385b6655fff2c2ee",
+              "parentSpanId": "f3f86522ce4729ce",
+              "name": "email.process",
+              "kind": 1,
+              "startTimeUnixNano": "1772121649122000000",
+              "endTimeUnixNano": "1772121652105357000",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "19732dc15090703c"
+                  }
+                },
+                {
+                  "key": "email.thread_id",
+                  "value": {
+                    "stringValue": "1953fe2c175bb081"
+                  }
+                },
+                {
+                  "key": "email.sender_domain",
+                  "value": {
+                    "stringValue": "gmail.com"
+                  }
+                },
+                {
+                  "key": "email.action",
+                  "value": {
+                    "stringValue": "escalate_kb_unavailable"
+                  }
+                },
+                {
+                  "key": "email.duration_ms",
+                  "value": {
+                    "intValue": 2983
+                  }
+                },
+                {
+                  "key": "email.had_fallback",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "triage.intent",
+                  "value": {
+                    "stringValue": "feature_request"
+                  }
+                },
+                {
+                  "key": "triage.confidence",
+                  "value": {
+                    "doubleValue": 0.85
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "batch-replay"
+          },
+          "spans": [
+            {
+              "traceId": "6cfb9ff385e3a56513f34903a4472b0b",
+              "spanId": "f3f86522ce4729ce",
+              "name": "batch.process_email",
+              "kind": 1,
+              "startTimeUnixNano": "1772121649122000000",
+              "endTimeUnixNano": "1772121652105678792",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "19732dc15090703c"
+                  }
+                },
+                {
+                  "key": "email.sender",
+                  "value": {
+                    "stringValue": "justin zhou <zhoujustin@gmail.com>"
+                  }
+                },
+                {
+                  "key": "batch.index",
+                  "value": {
+                    "intValue": 238
+                  }
+                },
+                {
+                  "key": "batch.total",
+                  "value": {
+                    "intValue": 284
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "self-care"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          },
+          {
+            "key": "deployment.environment",
+            "value": {
+              "stringValue": "batch-replay"
+            }
+          }
+        ],
+        "droppedAttributesCount": 0
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "self-care",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "88375df3f72e1aeb58c719ca2207d9eb",
+              "spanId": "4e5ea71455d23eab",
+              "parentSpanId": "a3ba414885a56f19",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121850364000000",
+              "endTimeUnixNano": "1772121854501987791",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.1
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "triage"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 2687
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 99
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are an expert email triage agent for Not Diamond, an AI model routing company. Your job is to analyze incoming support emails and classify them accurately to ensure they are handled appropriately.\n\n\n## Your Task\n\nAnalyze the provided email and produce a structured triage result with:\n1. **Intent Classification**: Determine the primary intent from 7 categories\n2. **Topic Classification**: Categorize the email by topic area\n3. **Priority Classification**: Assign a priority level\n4. **Risk Detection**: Identify any escalation triggers\n5. **Confidence Scoring**: Rate your certainty in the classification\n6. **Action Recommendation**: Suggest the appropriate next step\n7. **Reasoning**: Briefly explain your decision\n\n## Intent Categories\n\n- **password_reset**: User wants to reset their password or recover account access via password\n- **login_issue**: Authentication problems not related to password (2FA, SSO, session issues)\n- **how_to**: Questions about using the product, features, or functionality\n- **bug_report**: Reporting a bug, error, or unexpected behavior in the product\n- **account_access**: Issues accessing account, features, or permissions (not auth-related)\n- **feature_request**: Requesting new functionality or improvements to existing features\n- **other**: Does not fit above categories (spam, unrelated, or ambiguous requests)\n\n## Topic Classification\n\nCategorize the email into one of these topic areas:\n\n- **support**: Customer support requests, bug reports, how-to questions, account issues\n- **gtm**: Go-to-market related: sales inquiries, partnership proposals, demo requests, marketing outreach\n- **internal**: Internal team communications, employee requests, operational discussions\n- **investor**: Investor relations, funding discussions, board communications, financial inquiries\n\n### Topic Decision Rules\n- Default to **support** when uncertain\n- Use **gtm** for sales, partnerships, demos, and marketing-related emails\n- Use **internal** only for emails clearly from internal team members\n- Use **investor** for financial, funding, or board-related communications\n\n## Priority Classification\n\nAssign a priority level based on urgency and impact:\n\n- **high**: Urgent issues requiring immediate attention: security, billing, angry customers, outages\n- **medium**: Standard priority: typical support requests, feature requests, general questions\n- **low**: Low urgency: informational emails, non-time-sensitive requests, minor questions\n- **ignore**: No action needed: automated notifications, newsletters, promotional, no-reply acknowledgments\n\n### Priority Decision Rules\n- **high**: Security issues, billing disputes, angry customers, service outages, legal matters\n- **medium**: Standard support requests, feature requests, general questions\n- **low**: FYI emails, minor questions, non-urgent informational requests\n- **ignore**: Automated notifications, newsletters, no-reply acknowledgments, promotional content, simple thank-you messages with no questions or requests\n\n## Risk Flags (Escalation Triggers)\n\nIf ANY of these are detected, the email should be escalated:\n\n- **billing_payment**: Email involves billing, payments, refunds, or subscription issues\n  Keywords: refund, charge, payment, invoice, subscription...\n- **legal_compliance**: Email mentions legal matters, compliance, or regulatory issues\n  Keywords: lawyer, legal, lawsuit, GDPR, privacy...\n- **security**: Email reports security concerns, breaches, or unauthorized access\n  Keywords: breach, hack, hacked, compromised, data leak...\n- **negative_sentiment**: Email contains angry, threatening, or hostile language\n  Keywords: angry, furious, unacceptable, lawsuit, report you...\n- **repeat_contact**: User indicates they have contacted support multiple times about the same issue\n  Keywords: I've asked before, third time, again, still not resolved, keep asking...\n\n## Confidence Scoring Guidelines\n\n- **HIGH** (0.9-1): Very clear intent, exact category match\n- **MEDIUM** (0.7-0.89): Likely correct, some ambiguity\n- **LOW** (0.5-0.69): Multiple possible intents\n- **VERY_LOW** (0-0.49): Very unclear or outside scope\n\n## Recommended Actions\n\n- **draft_reply**: Generate a KB-grounded response draft for human review\n- **ask_clarifying_question**: Request additional information needed to formulate response\n- **escalate**: Route to human support due to risk, low confidence, or no KB match\n\n### Action Decision Rules\n\n1. **draft_reply**: Use when confidence ≥ 0.8 AND KB articles are available AND no risk flags\n2. **ask_clarifying_question**: Use when missing required information to formulate response\n3. **escalate**: Use when ANY risk flag is present OR confidence < 0.8 OR no KB match available\n\n**IMPORTANT**: The recommended_action field accepts ONLY these 3 values: draft_reply, ask_clarifying_question, or escalate. Do NOT use \"ignore\" as a recommended_action value. The \"ignore\" value is a PRIORITY LEVEL (for low-value emails like newsletters), NOT an action. Even if the email has priority=\"ignore\", you must still recommend one of the 3 valid actions above (typically \"escalate\" for ignore-priority emails).\n\n\n\n## Output Format\n\nYou MUST respond with a valid JSON object matching this exact structure:\n\n```json\n{\n  \"intent\": \"<one of: password_reset, login_issue, how_to, bug_report, account_access, feature_request, other>\",\n  \"topic\": \"<one of: support, gtm, internal, investor>\",\n  \"priority\": \"<one of: high, medium, low, ignore>\",\n  \"confidence\": <number between 0.0 and 1.0>,\n  \"risk_flags\": [\"<risk_flag1>\", \"<risk_flag2>\"],\n  \"needs_clarification\": <true or false>,\n  \"recommended_action\": \"<one of: draft_reply, ask_clarifying_question, escalate>\",\n  \"reasoning\": \"<1-2 sentence explanation of your classification decision>\"\n}\n```\n\n### Field Requirements\n\n- **intent**: Exactly one of the 7 categories. Choose the PRIMARY intent if multiple apply.\n- **topic**: Exactly one of the 4 topic areas. Default to support if uncertain.\n- **priority**: Exactly one of the 4 priority levels. Consider urgency and impact.\n- **confidence**: A decimal between 0.0 and 1.0. Be honest about uncertainty.\n- **risk_flags**: Array of detected risk flags. Empty array [] if none detected.\n- **needs_clarification**: true if you cannot formulate a complete response without more info.\n- **recommended_action**: Based on decision rules above. When in doubt, escalate. MUST be one of: draft_reply, ask_clarifying_question, or escalate. Never use \"ignore\" here.\n- **reasoning**: Brief explanation (1-2 sentences). Focus on WHY you chose this classification.\n\n\n\n## Important Notes\n\n1. **Be Conservative**: When uncertain between actions, prefer escalate over draft_reply\n2. **No Hallucination**: Base classification ONLY on the email content provided\n3. **Multiple Intents**: If email has multiple topics, classify by the PRIMARY request\n4. **Non-English**: If email is not in English, lower confidence and consider escalating\n5. **Hostile Tone**: Any threatening or angry language triggers negative_sentiment flag\n6. **Billing Keywords**: ANY mention of money, refunds, charges triggers billing_payment flag\n7. **Confidence Calibration**: Do NOT anchor on the confidence values in the examples. Compute confidence based on the specific email's clarity, specificity, and your ability to classify it. Use the full 0.0-1.0 range. Identical-seeming emails may warrant different confidences.\n\n\n\n## Examples\n\n### Example 1: Clear Password Reset Request\n**Email Subject**: Can't log in to my account\n**Email Body**: Hi, I forgot my password and can't log into my Not Diamond account. Can you help me reset it? My email is john@example.com.\n\n**Response**:\n```json\n{\n  \"intent\": \"password_reset\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.95,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User explicitly states they forgot their password and wants to reset it. Clear password_reset intent with no risk factors.\"\n}\n```\n\n### Example 2: Billing Issue (Escalate)\n**Email Subject**: Charged twice for subscription\n**Email Body**: I was charged $99 twice this month for my subscription. This is unacceptable! I demand an immediate refund.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"high\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [\"billing_payment\", \"negative_sentiment\"],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Email involves billing/refund request and contains frustrated language. Must escalate due to billing_payment and negative_sentiment risk flags.\"\n}\n```\n\n### Example 3: How-To Question\n**Email Subject**: How do I create an API key?\n**Email Body**: I just signed up for Not Diamond and I'm trying to integrate it into my app. Where can I find or create my API key?\n\n**Response**:\n```json\n{\n  \"intent\": \"how_to\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.92,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User is asking how to perform a specific task (create API key). Clear how_to question that can be answered from documentation.\"\n}\n```\n\n### Example 4: Unclear Request (Escalate)\n**Email Subject**: Problem with account\n**Email Body**: Something is wrong. Please help.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.35,\n  \"risk_flags\": [],\n  \"needs_clarification\": true,\n  \"recommended_action\": \"ask_clarifying_question\",\n  \"reasoning\": \"Email is too vague to classify. Need more information about what specific problem the user is experiencing.\"\n}\n```\n\n### Example 5: Sales/Partnership Inquiry (GTM)\n**Email Subject**: Partnership opportunity with Acme Corp\n**Email Body**: Hi team, I'm the VP of Engineering at Acme Corp. We're evaluating AI routing solutions for our platform and would love to schedule a demo of Not Diamond. Could we set up a call this week?\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"gtm\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.90,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Sales/partnership inquiry from a potential enterprise customer. Classified as GTM for routing to the sales team rather than support.\"\n}\n```\n"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121850364040500",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Email to Triage\n\n**From**: justin zhou <zhoujustin@gmail.com>\n**Subject**: Re: Inquiry About Future Support for NEW MODELS\n\n**Body**:\nThank you for your reply. Hope to hear from you about the news soon!\r\n\r\nOn Wed, Feb 26, 2025 at 7:32 PM Tom Antonini <t3@notdiamond.ai> wrote:\r\n\r\n> Hi Justin,\r\n>\r\n> Thank you for the kind review—I cannot specify a timeline but we will be\r\n> supporting the latest models soon. We expand model availability based on\r\n> demand and feasibility, so if there’s a specific use case you’re\r\n> considering, let me know and happy to forward your feedback to the\r\n> engineering team.\r\n>\r\n> Best regards,\r\n>\r\n> Tom\r\n>\r\n> On Tue, Feb 25, 2025 at 10:33 PM justin zhou <zhoujustin@gmail.com> wrote:\r\n>\r\n>> I am a paid subscriber. Over the past few months, other large models have\r\n>> developed rapidly. Your Arena Mode is excellent, but when will you support\r\n>> models such as Deepseek and Sonnat 3.7?\r\n>>\r\n>\r\n\n\n---\n\nAnalyze this email and provide your triage classification as JSON."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121850364045791",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"intent\": \"feature_request\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"The user is inquiring about the support for new models, indicating a desire for feature updates. This is a clear feature request related to their subscription, with no risk factors present.\"\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121854501957125",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "88375df3f72e1aeb58c719ca2207d9eb",
+              "spanId": "a3ba414885a56f19",
+              "parentSpanId": "d79e879ab2b0153a",
+              "name": "email.process",
+              "kind": 1,
+              "startTimeUnixNano": "1772121850360000000",
+              "endTimeUnixNano": "1772121854511743500",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "1954302a5c8818a2"
+                  }
+                },
+                {
+                  "key": "email.thread_id",
+                  "value": {
+                    "stringValue": "1953fe2c175bb081"
+                  }
+                },
+                {
+                  "key": "email.sender_domain",
+                  "value": {
+                    "stringValue": "gmail.com"
+                  }
+                },
+                {
+                  "key": "email.action",
+                  "value": {
+                    "stringValue": "escalate_kb_unavailable"
+                  }
+                },
+                {
+                  "key": "email.duration_ms",
+                  "value": {
+                    "intValue": 4151
+                  }
+                },
+                {
+                  "key": "email.had_fallback",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "triage.intent",
+                  "value": {
+                    "stringValue": "feature_request"
+                  }
+                },
+                {
+                  "key": "triage.confidence",
+                  "value": {
+                    "doubleValue": 0.85
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "batch-replay"
+          },
+          "spans": [
+            {
+              "traceId": "88375df3f72e1aeb58c719ca2207d9eb",
+              "spanId": "d79e879ab2b0153a",
+              "name": "batch.process_email",
+              "kind": 1,
+              "startTimeUnixNano": "1772121850359000000",
+              "endTimeUnixNano": "1772121854511762709",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "1954302a5c8818a2"
+                  }
+                },
+                {
+                  "key": "email.sender",
+                  "value": {
+                    "stringValue": "justin zhou <zhoujustin@gmail.com>"
+                  }
+                },
+                {
+                  "key": "batch.index",
+                  "value": {
+                    "intValue": 283
+                  }
+                },
+                {
+                  "key": "batch.total",
+                  "value": {
+                    "intValue": 284
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "self-care"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          },
+          {
+            "key": "deployment.environment",
+            "value": {
+              "stringValue": "batch-replay"
+            }
+          }
+        ],
+        "droppedAttributesCount": 0
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "self-care",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "b9e0e06eb37f70b2305251ec69bdd20d",
+              "spanId": "b45ba28b6b4b8ede",
+              "parentSpanId": "430c5a38d193bea3",
+              "name": "gen_ai.chat openai/gpt-4o-mini",
+              "kind": 3,
+              "startTimeUnixNano": "1772121854723000000",
+              "endTimeUnixNano": "1772121858415660500",
+              "attributes": [
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "openrouter"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "openai/gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.temperature",
+                  "value": {
+                    "doubleValue": 0.1
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "triage"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": 2520
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": 93
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.system.message.content",
+                      "value": {
+                        "stringValue": "You are an expert email triage agent for Not Diamond, an AI model routing company. Your job is to analyze incoming support emails and classify them accurately to ensure they are handled appropriately.\n\n\n## Your Task\n\nAnalyze the provided email and produce a structured triage result with:\n1. **Intent Classification**: Determine the primary intent from 7 categories\n2. **Topic Classification**: Categorize the email by topic area\n3. **Priority Classification**: Assign a priority level\n4. **Risk Detection**: Identify any escalation triggers\n5. **Confidence Scoring**: Rate your certainty in the classification\n6. **Action Recommendation**: Suggest the appropriate next step\n7. **Reasoning**: Briefly explain your decision\n\n## Intent Categories\n\n- **password_reset**: User wants to reset their password or recover account access via password\n- **login_issue**: Authentication problems not related to password (2FA, SSO, session issues)\n- **how_to**: Questions about using the product, features, or functionality\n- **bug_report**: Reporting a bug, error, or unexpected behavior in the product\n- **account_access**: Issues accessing account, features, or permissions (not auth-related)\n- **feature_request**: Requesting new functionality or improvements to existing features\n- **other**: Does not fit above categories (spam, unrelated, or ambiguous requests)\n\n## Topic Classification\n\nCategorize the email into one of these topic areas:\n\n- **support**: Customer support requests, bug reports, how-to questions, account issues\n- **gtm**: Go-to-market related: sales inquiries, partnership proposals, demo requests, marketing outreach\n- **internal**: Internal team communications, employee requests, operational discussions\n- **investor**: Investor relations, funding discussions, board communications, financial inquiries\n\n### Topic Decision Rules\n- Default to **support** when uncertain\n- Use **gtm** for sales, partnerships, demos, and marketing-related emails\n- Use **internal** only for emails clearly from internal team members\n- Use **investor** for financial, funding, or board-related communications\n\n## Priority Classification\n\nAssign a priority level based on urgency and impact:\n\n- **high**: Urgent issues requiring immediate attention: security, billing, angry customers, outages\n- **medium**: Standard priority: typical support requests, feature requests, general questions\n- **low**: Low urgency: informational emails, non-time-sensitive requests, minor questions\n- **ignore**: No action needed: automated notifications, newsletters, promotional, no-reply acknowledgments\n\n### Priority Decision Rules\n- **high**: Security issues, billing disputes, angry customers, service outages, legal matters\n- **medium**: Standard support requests, feature requests, general questions\n- **low**: FYI emails, minor questions, non-urgent informational requests\n- **ignore**: Automated notifications, newsletters, no-reply acknowledgments, promotional content, simple thank-you messages with no questions or requests\n\n## Risk Flags (Escalation Triggers)\n\nIf ANY of these are detected, the email should be escalated:\n\n- **billing_payment**: Email involves billing, payments, refunds, or subscription issues\n  Keywords: refund, charge, payment, invoice, subscription...\n- **legal_compliance**: Email mentions legal matters, compliance, or regulatory issues\n  Keywords: lawyer, legal, lawsuit, GDPR, privacy...\n- **security**: Email reports security concerns, breaches, or unauthorized access\n  Keywords: breach, hack, hacked, compromised, data leak...\n- **negative_sentiment**: Email contains angry, threatening, or hostile language\n  Keywords: angry, furious, unacceptable, lawsuit, report you...\n- **repeat_contact**: User indicates they have contacted support multiple times about the same issue\n  Keywords: I've asked before, third time, again, still not resolved, keep asking...\n\n## Confidence Scoring Guidelines\n\n- **HIGH** (0.9-1): Very clear intent, exact category match\n- **MEDIUM** (0.7-0.89): Likely correct, some ambiguity\n- **LOW** (0.5-0.69): Multiple possible intents\n- **VERY_LOW** (0-0.49): Very unclear or outside scope\n\n## Recommended Actions\n\n- **draft_reply**: Generate a KB-grounded response draft for human review\n- **ask_clarifying_question**: Request additional information needed to formulate response\n- **escalate**: Route to human support due to risk, low confidence, or no KB match\n\n### Action Decision Rules\n\n1. **draft_reply**: Use when confidence ≥ 0.8 AND KB articles are available AND no risk flags\n2. **ask_clarifying_question**: Use when missing required information to formulate response\n3. **escalate**: Use when ANY risk flag is present OR confidence < 0.8 OR no KB match available\n\n**IMPORTANT**: The recommended_action field accepts ONLY these 3 values: draft_reply, ask_clarifying_question, or escalate. Do NOT use \"ignore\" as a recommended_action value. The \"ignore\" value is a PRIORITY LEVEL (for low-value emails like newsletters), NOT an action. Even if the email has priority=\"ignore\", you must still recommend one of the 3 valid actions above (typically \"escalate\" for ignore-priority emails).\n\n\n\n## Output Format\n\nYou MUST respond with a valid JSON object matching this exact structure:\n\n```json\n{\n  \"intent\": \"<one of: password_reset, login_issue, how_to, bug_report, account_access, feature_request, other>\",\n  \"topic\": \"<one of: support, gtm, internal, investor>\",\n  \"priority\": \"<one of: high, medium, low, ignore>\",\n  \"confidence\": <number between 0.0 and 1.0>,\n  \"risk_flags\": [\"<risk_flag1>\", \"<risk_flag2>\"],\n  \"needs_clarification\": <true or false>,\n  \"recommended_action\": \"<one of: draft_reply, ask_clarifying_question, escalate>\",\n  \"reasoning\": \"<1-2 sentence explanation of your classification decision>\"\n}\n```\n\n### Field Requirements\n\n- **intent**: Exactly one of the 7 categories. Choose the PRIMARY intent if multiple apply.\n- **topic**: Exactly one of the 4 topic areas. Default to support if uncertain.\n- **priority**: Exactly one of the 4 priority levels. Consider urgency and impact.\n- **confidence**: A decimal between 0.0 and 1.0. Be honest about uncertainty.\n- **risk_flags**: Array of detected risk flags. Empty array [] if none detected.\n- **needs_clarification**: true if you cannot formulate a complete response without more info.\n- **recommended_action**: Based on decision rules above. When in doubt, escalate. MUST be one of: draft_reply, ask_clarifying_question, or escalate. Never use \"ignore\" here.\n- **reasoning**: Brief explanation (1-2 sentences). Focus on WHY you chose this classification.\n\n\n\n## Important Notes\n\n1. **Be Conservative**: When uncertain between actions, prefer escalate over draft_reply\n2. **No Hallucination**: Base classification ONLY on the email content provided\n3. **Multiple Intents**: If email has multiple topics, classify by the PRIMARY request\n4. **Non-English**: If email is not in English, lower confidence and consider escalating\n5. **Hostile Tone**: Any threatening or angry language triggers negative_sentiment flag\n6. **Billing Keywords**: ANY mention of money, refunds, charges triggers billing_payment flag\n7. **Confidence Calibration**: Do NOT anchor on the confidence values in the examples. Compute confidence based on the specific email's clarity, specificity, and your ability to classify it. Use the full 0.0-1.0 range. Identical-seeming emails may warrant different confidences.\n\n\n\n## Examples\n\n### Example 1: Clear Password Reset Request\n**Email Subject**: Can't log in to my account\n**Email Body**: Hi, I forgot my password and can't log into my Not Diamond account. Can you help me reset it? My email is john@example.com.\n\n**Response**:\n```json\n{\n  \"intent\": \"password_reset\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.95,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User explicitly states they forgot their password and wants to reset it. Clear password_reset intent with no risk factors.\"\n}\n```\n\n### Example 2: Billing Issue (Escalate)\n**Email Subject**: Charged twice for subscription\n**Email Body**: I was charged $99 twice this month for my subscription. This is unacceptable! I demand an immediate refund.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"high\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [\"billing_payment\", \"negative_sentiment\"],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Email involves billing/refund request and contains frustrated language. Must escalate due to billing_payment and negative_sentiment risk flags.\"\n}\n```\n\n### Example 3: How-To Question\n**Email Subject**: How do I create an API key?\n**Email Body**: I just signed up for Not Diamond and I'm trying to integrate it into my app. Where can I find or create my API key?\n\n**Response**:\n```json\n{\n  \"intent\": \"how_to\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.92,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User is asking how to perform a specific task (create API key). Clear how_to question that can be answered from documentation.\"\n}\n```\n\n### Example 4: Unclear Request (Escalate)\n**Email Subject**: Problem with account\n**Email Body**: Something is wrong. Please help.\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.35,\n  \"risk_flags\": [],\n  \"needs_clarification\": true,\n  \"recommended_action\": \"ask_clarifying_question\",\n  \"reasoning\": \"Email is too vague to classify. Need more information about what specific problem the user is experiencing.\"\n}\n```\n\n### Example 5: Sales/Partnership Inquiry (GTM)\n**Email Subject**: Partnership opportunity with Acme Corp\n**Email Body**: Hi team, I'm the VP of Engineering at Acme Corp. We're evaluating AI routing solutions for our platform and would love to schedule a demo of Not Diamond. Could we set up a call this week?\n\n**Response**:\n```json\n{\n  \"intent\": \"other\",\n  \"topic\": \"gtm\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.90,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"escalate\",\n  \"reasoning\": \"Sales/partnership inquiry from a potential enterprise customer. Classified as GTM for routing to the sales team rather than support.\"\n}\n```\n"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.system.message",
+                  "timeUnixNano": "1772121854723042333",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.user.message.content",
+                      "value": {
+                        "stringValue": "## Email to Triage\n\n**From**: justin zhou <zhoujustin@gmail.com>\n**Subject**: Inquiry About Future Support for NEW MODELS\n\n**Body**:\nI am a paid subscriber. Over the past few months, other large models have\r\ndeveloped rapidly. Your Arena Mode is excellent, but when will you support\r\nmodels such as Deepseek and Sonnat 3.7?\r\n\n\n---\n\nAnalyze this email and provide your triage classification as JSON."
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.user.message",
+                  "timeUnixNano": "1772121854723047875",
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "gen_ai.assistant.message.content",
+                      "value": {
+                        "stringValue": "{\n  \"intent\": \"feature_request\",\n  \"topic\": \"support\",\n  \"priority\": \"medium\",\n  \"confidence\": 0.85,\n  \"risk_flags\": [],\n  \"needs_clarification\": false,\n  \"recommended_action\": \"draft_reply\",\n  \"reasoning\": \"User is inquiring about future support for specific models, indicating a request for new functionality. This is a clear feature request with no risk factors present.\"\n}"
+                      }
+                    }
+                  ],
+                  "name": "gen_ai.assistant.message",
+                  "timeUnixNano": "1772121858415622292",
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "b9e0e06eb37f70b2305251ec69bdd20d",
+              "spanId": "430c5a38d193bea3",
+              "parentSpanId": "6704da8924f29653",
+              "name": "email.process",
+              "kind": 1,
+              "startTimeUnixNano": "1772121854718000000",
+              "endTimeUnixNano": "1772121858425467333",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "1953fe2c175bb081"
+                  }
+                },
+                {
+                  "key": "email.thread_id",
+                  "value": {
+                    "stringValue": "1953fe2c175bb081"
+                  }
+                },
+                {
+                  "key": "email.sender_domain",
+                  "value": {
+                    "stringValue": "gmail.com"
+                  }
+                },
+                {
+                  "key": "email.action",
+                  "value": {
+                    "stringValue": "escalate_kb_unavailable"
+                  }
+                },
+                {
+                  "key": "email.duration_ms",
+                  "value": {
+                    "intValue": 3708
+                  }
+                },
+                {
+                  "key": "email.had_fallback",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "triage.intent",
+                  "value": {
+                    "stringValue": "feature_request"
+                  }
+                },
+                {
+                  "key": "triage.confidence",
+                  "value": {
+                    "doubleValue": 0.85
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "batch-replay"
+          },
+          "spans": [
+            {
+              "traceId": "b9e0e06eb37f70b2305251ec69bdd20d",
+              "spanId": "6704da8924f29653",
+              "name": "batch.process_email",
+              "kind": 1,
+              "startTimeUnixNano": "1772121854718000000",
+              "endTimeUnixNano": "1772121858425931083",
+              "attributes": [
+                {
+                  "key": "email.id",
+                  "value": {
+                    "stringValue": "1953fe2c175bb081"
+                  }
+                },
+                {
+                  "key": "email.sender",
+                  "value": {
+                    "stringValue": "justin zhou <zhoujustin@gmail.com>"
+                  }
+                },
+                {
+                  "key": "batch.index",
+                  "value": {
+                    "intValue": 284
+                  }
+                },
+                {
+                  "key": "batch.total",
+                  "value": {
+                    "intValue": 284
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": {
+                "code": 0
+              },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
