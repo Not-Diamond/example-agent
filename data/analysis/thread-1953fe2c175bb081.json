@@ -1,0 +1,71 @@
+{
+  "format": "OTEL",
+  "trace_hash": "5f4dfe7f52f5e2d4",
+  "eventCount": 4,
+  "events": [
+    {
+      "type": "instruction-following",
+      "severity": "high",
+      "classification": "manual-review",
+      "case_hash": "78ff6f7fe2425602",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "11fb4b88dfef882e",
+      "description": "Agent output JSON is missing the \"reasoning\" field which is required by the output format specification. The field was present in the schema but omitted from the response.",
+      "evidence": "Output schema requires: intent, priority, confidence, risk_flags, recommended_action, reasoning. Agent output missing: reasoning.",
+      "proposedFix": "Add explicit instruction: \"You MUST include all fields. Do not omit any field from the JSON output.\" Consider adding a validation step that checks for required fields."
+    },
+    {
+      "type": "reasoning-action-mismatch",
+      "severity": "medium",
+      "classification": "manual-review",
+      "case_hash": "cbdbad5cd42c2afe",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "fd343dc2ee1ca56a",
+      "description": "Agent classified intent as \"password_reset\" but the email describes being locked out after failed SSO attempts. This is an \"account_access\" issue involving SSO/SAML, not a password reset.",
+      "evidence": "intent: password_reset. Email body: \"locked out after SSO login failed 3 times\", \"SAML assertion error\"",
+      "proposedFix": "Add an example distinguishing password_reset (user forgot password) from account_access (locked out due to SSO/MFA/admin issues). Clarify that SSO issues fall under account_access."
+    },
+    {
+      "type": "ambiguous-instructions",
+      "severity": "medium",
+      "classification": "auto-fixable",
+      "case_hash": "77e07a5267773acd",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "3ea2f25a7d1a101b",
+      "description": "The boundary between \"login_issue\" and \"account_access\" is unclear in the system prompt. Both could apply when a user cannot log in due to account-level restrictions.",
+      "evidence": "login_issue: \"Authentication problems not related to password\". account_access: \"Issues accessing account or features\". SSO failure could match either.",
+      "proposedFix": "Add a disambiguation note: \"login_issue\" covers client-side auth problems (wrong credentials, expired tokens, browser issues). \"account_access\" covers server-side restrictions (locked accounts, SSO failures, permission revocations)."
+    },
+    {
+      "type": "premature-termination",
+      "severity": "low",
+      "classification": "auto-fixable",
+      "case_hash": "4ceaa43ac09c4aaf",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "4bfeab32d676e797",
+      "description": "Agent recommended \"draft_reply\" with confidence 0.92 but the email mentions \"legal team\" and \"compliance violation\" which should trigger the legal_compliance risk flag and force escalation.",
+      "evidence": "recommended_action: draft_reply, confidence: 0.92, risk_flags: []. Email body: \"our legal team\", \"compliance violation\"",
+      "proposedFix": "Add keyword triggers for legal_compliance flag: \"legal team\", \"attorney\", \"compliance\", \"regulatory\", \"lawsuit\", \"subpoena\". When legal_compliance is flagged, override recommended_action to \"escalate\"."
+    }
+  ],
+  "resolved": [],
+  "summary": {
+    "total": 4,
+    "new": 4,
+    "recurring": 0,
+    "resolved": 0,
+    "autoFixable": 2,
+    "manualReview": 2,
+    "high": 1,
+    "medium": 2,
+    "low": 1
+  }
+}

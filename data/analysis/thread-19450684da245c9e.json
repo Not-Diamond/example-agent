@@ -1,0 +1,58 @@
+{
+  "format": "OTEL",
+  "trace_hash": "dfd4827120bde23a",
+  "eventCount": 3,
+  "events": [
+    {
+      "type": "reasoning-action-mismatch",
+      "severity": "medium",
+      "classification": "manual-review",
+      "case_hash": "03ee495c9a0392b7",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "1c2178f9c4f43e47",
+      "description": "Agent classified email as \"how_to\" but the email describes an API error 424 during model training, which matches \"bug_report\". The user is reporting broken behavior, not asking how to use a feature.",
+      "evidence": "intent: how_to, reasoning: \"asking for help with a specific issue\". Email body: \"API error: 424... training failed\"",
+      "proposedFix": "Refine triage prompt examples to distinguish \"how_to\" (learning to use a feature) from \"bug_report\" (feature broke with an error code). Add an example with a specific API error."
+    },
+    {
+      "type": "missing-context",
+      "severity": "medium",
+      "classification": "auto-fixable",
+      "case_hash": "49f589f39e8a8565",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "376f42150332046c",
+      "description": "The LLM recommended \"draft_reply\" which requires KB articles, but received no signal about KB availability. Downstream system had to override to \"escalate_kb_unavailable\".",
+      "evidence": "LLM output: recommended_action=draft_reply. email.process span: email.action=escalate_kb_unavailable, email.had_fallback=true.",
+      "proposedFix": "Inject a KB availability signal into the triage prompt so the LLM can make informed action decisions."
+    },
+    {
+      "type": "ambiguous-instructions",
+      "severity": "low",
+      "classification": "auto-fixable",
+      "case_hash": "b8ee2f20d83798eb",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "35d1cc3514a50dd2",
+      "description": "System prompt instructs LLM to use \"draft_reply\" when \"KB articles are available\" but provides no mechanism for the LLM to determine KB availability.",
+      "evidence": "System prompt rule: \"draft_reply: Use when confidence >= 0.8 AND KB articles are available AND no risk flags\". No KB input provided.",
+      "proposedFix": "Either add a KB availability field to the LLM input context, or move action recommendation to downstream orchestration logic that has KB access."
+    }
+  ],
+  "resolved": [],
+  "summary": {
+    "total": 3,
+    "new": 3,
+    "recurring": 0,
+    "resolved": 0,
+    "autoFixable": 2,
+    "manualReview": 1,
+    "high": 0,
+    "medium": 2,
+    "low": 1
+  }
+}
