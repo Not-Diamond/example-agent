@@ -1,0 +1,45 @@
+{
+  "format": "OTEL",
+  "trace_hash": "cf9a99cef61c17ec",
+  "eventCount": 2,
+  "events": [
+    {
+      "type": "reasoning-action-mismatch",
+      "severity": "high",
+      "classification": "manual-review",
+      "case_hash": "dbb909cd98817096",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "b2291f9e50a3e338",
+      "description": "Agent assigned \"medium\" priority but the email contains hostile language (\"this is unacceptable\", \"I demand a refund\") which should trigger \"high\" priority per the risk flag rules.",
+      "evidence": "priority: medium, risk_flags: []. Email body contains: \"this is unacceptable\", \"I demand a full refund immediately\"",
+      "proposedFix": "Add explicit examples of negative sentiment language to the system prompt risk flag section. Consider adding a few-shot example showing hostile language triggering the negative_sentiment flag."
+    },
+    {
+      "type": "missing-context",
+      "severity": "low",
+      "classification": "auto-fixable",
+      "case_hash": "6a1981e1741b49b2",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "41863781d171f4ff",
+      "description": "Agent has no access to customer history. This is a repeat contact (3rd email in 24 hours) but the repeat_contact flag was not set because no contact history was provided.",
+      "evidence": "risk_flags: [\"billing_payment\"]. Customer metadata shows 3 contacts in past 24h. repeat_contact flag missing.",
+      "proposedFix": "Include a \"contact_history\" field in the triage input showing recent support interactions for this customer email address."
+    }
+  ],
+  "resolved": [],
+  "summary": {
+    "total": 2,
+    "new": 2,
+    "recurring": 0,
+    "resolved": 0,
+    "autoFixable": 1,
+    "manualReview": 1,
+    "high": 1,
+    "medium": 0,
+    "low": 1
+  }
+}

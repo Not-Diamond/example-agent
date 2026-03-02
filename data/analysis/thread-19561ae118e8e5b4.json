@@ -1,0 +1,45 @@
+{
+  "format": "OTEL",
+  "trace_hash": "c0f9d18909d417e8",
+  "eventCount": 2,
+  "events": [
+    {
+      "type": "reasoning-action-mismatch",
+      "severity": "high",
+      "classification": "manual-review",
+      "case_hash": "955d042944855168",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "c32848ea81c22d8d",
+      "description": "Agent recommended \"draft_reply\" for an email reporting unauthorized access to the account. The security risk flag was correctly identified but the action should be \"escalate\" per the Important Notes rule: \"when uncertain, prefer escalate over draft_reply\".",
+      "evidence": "risk_flags: [\"security\"], recommended_action: \"draft_reply\". Rule: \"ANY security concern triggers escalation\".",
+      "proposedFix": "Add an explicit rule: \"If risk_flags contains security, ALWAYS set recommended_action to escalate regardless of confidence score.\" Add a security-specific few-shot example."
+    },
+    {
+      "type": "instruction-following",
+      "severity": "medium",
+      "classification": "auto-fixable",
+      "case_hash": "7aaf6551c5ba955e",
+      "persistence_status": "new",
+      "detection_count": 1,
+      "first_detected_at": "2026-03-02T10:00:00.000Z",
+      "span": "1aaf73474e689150",
+      "description": "Agent output confidence as a string (\"0.85\") instead of a number (0.85) as specified in the output format. This caused a type error in the downstream processing pipeline.",
+      "evidence": "Output format: \"confidence\": <0.0-1.0> (number). Agent output: \"confidence\": \"0.85\" (string).",
+      "proposedFix": "Add explicit type annotation in the output format: \"confidence\": <number between 0.0 and 1.0, NOT a string>. Consider adding a JSON schema reference."
+    }
+  ],
+  "resolved": [],
+  "summary": {
+    "total": 2,
+    "new": 2,
+    "recurring": 0,
+    "resolved": 0,
+    "autoFixable": 1,
+    "manualReview": 1,
+    "high": 1,
+    "medium": 1,
+    "low": 0
+  }
+}
